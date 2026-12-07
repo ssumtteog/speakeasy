@@ -49,8 +49,13 @@
 
       <!-- VIEW STACK -->
       <div class="views-container">
-        <!-- VIEW 1: HOME (BREATHABLE 1-QUESTION-PER-PAGE CURATION) -->
+        <!-- VIEW 1: HOME (SAVED TASTE SUMMARY + 5-STEP FOCUSED CURATION WIZARD) -->
         <div class="view view-home" id="viewHome">
+          <!-- MODE A: SAVED TASTE RECORD SUMMARY (DEFAULT AFTER COMPLETING TEST) -->
+          <div class="home-summary-wrap" id="homeSummaryWrap" style="display:none;"></div>
+
+          <!-- MODE B: 5-STEP 1-QUESTION-PER-PAGE TASTE TEST -->
+          <div class="home-quiz-wrap" id="homeQuizWrap">
           <div class="quiz-top-bar">
             <div class="quiz-top-meta">
               <span class="quiz-step-counter" id="quizStepCounter">01 / 05</span>
@@ -167,6 +172,7 @@
                 <div class="quiz-readout" id="quizReadout-taste">깊고 복합적인 셰리·스모키 풍미</div>
               </div>
             </section>
+          </div>
           </div>
         </div>
 

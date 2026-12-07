@@ -1,6 +1,118 @@
-// ===== BREATHABLE 5-STEP CURATION WIZARD =====
+// ===== HOME MODE: SAVED TASTE SUMMARY VS 5-STEP CURATION WIZARD =====
 let homeQuizStep = 0;
 const HOME_QUIZ_TOTAL = 5;
+let hasCompletedQuiz = safeGetStorage('speakeasy-quiz-done') === 'true';
+let homeMode = hasCompletedQuiz ? 'summary' : 'quiz'; // 'summary' | 'quiz'
+
+function syncHomeCtaVisibility() {
+  const ctaEl = document.getElementById('ctaContainer');
+  if (!ctaEl) return;
+  const showCta = state.view === 'home' && homeMode === 'quiz';
+  ctaEl.classList.toggle('hidden', !showCta);
+}
+
+function renderHomeSummary() {
+  const wrap = document.getElementById('homeSummaryWrap');
+  if (!wrap) return;
+  const matched = getFilteredBars(false);
+  const rows = [
+    { key: 'mood', stepIdx: 1, title: t('sliderMood'), val: state.prefs.mood },
+    { key: 'price', stepIdx: 2, title: t('sliderPrice'), val: state.prefs.price },
+    { key: 'space', stepIdx: 3, title: t('sliderSpace'), val: state.prefs.space },
+    { key: 'taste', stepIdx: 4, title: t('sliderTaste'), val: state.prefs.taste }
+  ];
+
+  wrap.innerHTML = `
+    <div class="home-sum-eyebrow">MY TASTE PROFILE</div>
+    <h1 class="home-sum-title">${tl('저장된 내 위스키 취향', 'Your Whisky Bar Taste', '保存されたマイ好み')}</h1>
+    <p class="home-sum-sub">${tl('이전 테스트 기록을 바탕으로 어울리는 위스키 바를 바로 찾아드려요.', 'Jump straight into bars curated for your saved profile, or retake the test anytime.', '前回の診断結果をもとにぴったりのバーをご提案します。いつでも再診断できます。')}</p>
+
+    <div class="home-taste-card">
+      <div class="home-taste-top">
+        <button type="button" class="home-taste-region-btn" data-sum-edit="0">
+          <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>${tRegion(state.region)}</span>
+        </button>
+        <span class="home-taste-match-meta">${tl(matched.length + '곳 매칭', matched.length + ' bars matched', matched.length + '軒マッチ')}</span>
+      </div>
+
+      <div class="home-taste-rows">
+        ${rows.map(r => {
+          const val = Math.max(1, Math.min(5, Number(r.val) || 1));
+          const shortTag = tLabel(r.key, val - 1);
+          const descFn = QUIZ_READOUTS[r.key] && QUIZ_READOUTS[r.key][val - 1];
+          const desc = descFn ? descFn() : '';
+          return `
+            <button type="button" class="home-taste-row" data-sum-edit="${r.stepIdx}">
+              <div class="home-taste-row-left">
+                <div class="home-taste-row-head">
+                  <span class="home-taste-row-label">${r.title}</span>
+                  <span class="home-taste-row-pill">${shortTag}</span>
+                </div>
+                <div class="home-taste-row-desc">${desc}</div>
+              </div>
+              <div class="home-taste-dots" aria-hidden="true">
+                ${[1, 2, 3, 4, 5].map(n => `<span class="home-taste-dot ${n <= val ? 'on' : ''}"></span>`).join('')}
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="home-sum-actions">
+      <button type="button" class="cta-button" id="summarySeeResultsBtn">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>${tl('이 취향으로 추천 바 보기', 'See My Matched Bars', 'この好みでバーを見る')}</span>
+        <span class="cta-count">${tl(matched.length + '곳', matched.length + ' bars', matched.length + '軒')}</span>
+      </button>
+
+      <button type="button" class="home-retake-btn" id="summaryRetakeBtn">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>${tl('다시 테스트하기', 'Retake Taste Test', 'もう一度診断する')}</span>
+      </button>
+      <div class="home-sum-hint">${tl('위 항목을 누르면 해당 질문만 바로 수정할 수 있어요', 'Tap any row above to tweak just that preference', '各項目をタップするとその質問だけ調整できます')}</div>
+    </div>
+  `;
+
+  document.getElementById('summarySeeResultsBtn')?.addEventListener('click', startSearchTransition);
+  document.getElementById('summaryRetakeBtn')?.addEventListener('click', () => {
+    setHomeMode('quiz', 0);
+  });
+  wrap.querySelectorAll('[data-sum-edit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.sumEdit, 10) || 0;
+      setHomeMode('quiz', idx);
+    });
+  });
+}
+
+function setHomeMode(mode, startStep) {
+  homeMode = mode === 'summary' ? 'summary' : 'quiz';
+  const sumWrap = document.getElementById('homeSummaryWrap');
+  const quizWrap = document.getElementById('homeQuizWrap');
+  if (sumWrap) sumWrap.style.display = homeMode === 'summary' ? 'flex' : 'none';
+  if (quizWrap) quizWrap.style.display = homeMode === 'quiz' ? 'flex' : 'none';
+
+  const quickBtn = document.getElementById('quizQuickResultBtn');
+  if (quickBtn) {
+    quickBtn.textContent = hasCompletedQuiz
+      ? tl('이전 기록 보기 ›', 'Back to Saved ›', '保存済みへ戻る ›')
+      : tl('바로 결과 보기 ›', 'Skip to Results ›', 'すぐ結果を見る ›');
+  }
+
+  if (homeMode === 'summary') {
+    renderHomeSummary();
+  } else {
+    goToQuizStep(typeof startStep === 'number' ? startStep : 0, true);
+  }
+  syncHomeCtaVisibility();
+}
+
+function markQuizCompleted() {
+  hasCompletedQuiz = true;
+  safeSetStorage('speakeasy-quiz-done', 'true');
+}
 
 const QUIZ_STEP_COPY = [
   {
@@ -155,11 +267,14 @@ function updateHomeQuizLanguage() {
   });
   const quickBtn = document.getElementById('quizQuickResultBtn');
   if (quickBtn) {
-    quickBtn.textContent = tl('바로 결과 보기 ›', 'Skip to Results ›', 'すぐ結果を見る ›');
+    quickBtn.textContent = hasCompletedQuiz
+      ? tl('이전 기록 보기 ›', 'Back to Saved ›', '保存済みへ戻る ›')
+      : tl('바로 결과 보기 ›', 'Skip to Results ›', 'すぐ結果を見る ›');
   }
   updateAllQuizReadouts();
   updateQuizStepChrome();
   updateCtaCount();
+  if (homeMode === 'summary') renderHomeSummary();
 }
 
 // ===== MAGNETIC WAVE SLIDERS =====
@@ -275,6 +390,7 @@ function applyPrefsToUI() {
     chip.classList.toggle('active', chip.dataset.region === state.region);
   });
   updateAllQuizReadouts();
+  if (homeMode === 'summary') renderHomeSummary();
 }
 
 // ===== MATCHING ALGORITHM =====
@@ -354,6 +470,8 @@ function startSearchTransition() {
       requestAnimationFrame(tick);
     } else {
       pctEl.textContent = '100%';
+      markQuizCompleted();
+      setHomeMode('summary');
       setView('results', { resetScroll: true });
       setTimeout(() => {
         overlay.classList.remove('active');
@@ -374,15 +492,20 @@ document.getElementById('ctaButton')?.addEventListener('click', () => {
 document.getElementById('quizPrevBtn')?.addEventListener('click', () => {
   if (homeQuizStep > 0) goToQuizStep(homeQuizStep - 1, false);
 });
-document.getElementById('quizQuickResultBtn')?.addEventListener('click', startSearchTransition);
+document.getElementById('quizQuickResultBtn')?.addEventListener('click', () => {
+  if (hasCompletedQuiz) {
+    setHomeMode('summary');
+  } else {
+    startSearchTransition();
+  }
+});
 document.querySelectorAll('#quizProgressSegs .quiz-seg').forEach(seg => {
   seg.addEventListener('click', () => {
     const idx = parseInt(seg.dataset.qjump, 10);
     if (!isNaN(idx)) goToQuizStep(idx, false);
   });
 });
-updateQuizStepChrome();
-updateAllQuizReadouts();
+setHomeMode(homeMode, 0);
 window.addEventListener('resize', () => positionAllOrbs(true));
 document.getElementById('backBtn').addEventListener('click', () => {
   const authEl = document.getElementById('authScreen');

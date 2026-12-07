@@ -77,10 +77,14 @@ function setView(nextView, opts) {
   }
 
   if (nextView === 'home') {
-    ctaEl.classList.remove('hidden');
+    if (typeof syncHomeCtaVisibility === 'function') syncHomeCtaVisibility();
+    else ctaEl.classList.remove('hidden');
     backBtn.classList.remove('visible');
     titleEl.textContent = 'speakeasy';
     setActiveNavTab('home');
+    if (typeof homeMode !== 'undefined' && homeMode === 'summary' && typeof renderHomeSummary === 'function') {
+      renderHomeSummary();
+    }
     if (typeof viewScrollMemory.home === 'number') {
       requestAnimationFrame(() => { homeEl.scrollTop = viewScrollMemory.home; });
     }
