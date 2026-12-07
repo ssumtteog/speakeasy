@@ -27,23 +27,26 @@
 /* ===== DESKTOP-ONLY HOVER ===== */
 @media (hover: hover) and (pointer: fine) {
   .icon-btn:hover svg { transform: scale(1.1); }
-  .location-chip:hover:not(.active) { border-color: var(--accent); background: rgba(30, 58, 47, 0.06); }
+  .location-chip:hover:not(.active) { border-color: var(--text); background: rgba(0, 0, 0, 0.04); }
   .slider-dot:hover .outer { transform: scale(1.06); }
-  .cta-button:hover { transform: translateY(-2px); background: var(--accent-secondary); box-shadow: 0 8px 26px rgba(30, 58, 47, 0.34); }
+  .cta-button:hover { transform: translateY(-2px); background: var(--cta-bg-hover); box-shadow: 0 8px 24px rgba(30, 58, 47, 0.30); }
   html[data-theme="dark"] .cta-button:hover {
     transform: translateY(-2px);
-    background: #3A7A5E;
+    background: var(--cta-bg-hover);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
   }
   .nav-item:hover:not(.active) { background: var(--nav-hover-bg); }
-  .btn-naver:hover,
-  .sheet-naver-cta:hover {
-    background: var(--map-accent);
-    border-color: var(--map-accent);
-    color: #FFF;
-    box-shadow: 0 4px 14px rgba(44, 82, 64, 0.28);
+  .btn-naver:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
   }
-  .btn-detail:hover { border-color: var(--accent-secondary); }
+  .sheet-naver-cta:hover {
+    background: var(--cta-bg-hover);
+    border-color: var(--cta-bg-hover);
+    color: #FFF;
+  }
+  .btn-detail:hover { border-color: var(--text); }
 }
 
 /* ===== REAL MOBILE RESPONSIVE FULLSCREEN ===== */
@@ -102,4 +105,262 @@ html.native-tabs-mode .cta-container {
 }
 html.native-tabs-mode .detail-sheet {
   padding-bottom: calc(var(--native-tabbar-top, 84px) + 20px);
+}
+
+/* ========================================================================
+   EDITORIAL MONOCHROME (BLACK & WHITE) + CTA-ONLY COLOR SYSTEM (LIGHT/DARK)
+   ======================================================================== */
+
+/* 1. PRIMARY CTA BUTTONS ONLY -> Signature Speakeasy Green */
+.cta-button,
+.filter-apply-cta,
+.auth-submit-btn,
+.ob-next-btn,
+.ob-choice-btn.primary,
+.rw-submit-cta,
+.note-save-cta,
+.my-empty-btn,
+.profile-photo-btn.primary,
+.sheet-naver-cta,
+.guide-find-bar-btn,
+.scan-ai-primary-btn {
+  background: var(--cta-bg) !important;
+  border-color: var(--cta-bg) !important;
+  color: var(--cta-text) !important;
+  box-shadow: var(--cta-shadow);
+}
+.cta-button:active,
+.filter-apply-cta:active,
+.auth-submit-btn:active,
+.ob-next-btn:active,
+.ob-choice-btn.primary:active,
+.rw-submit-cta:active,
+.note-save-cta:active,
+.my-empty-btn:active,
+.profile-photo-btn.primary:active,
+.sheet-naver-cta:active,
+.sheet-naver-cta.is-pressed,
+.guide-find-bar-btn:active,
+.scan-ai-primary-btn:active {
+  background: var(--cta-bg-hover) !important;
+  border-color: var(--cta-bg-hover) !important;
+  color: #FFFFFF !important;
+}
+.sheet-naver-cta svg,
+.guide-find-bar-btn svg {
+  stroke: #FFFFFF !important;
+}
+.ob-choice-btn.primary small {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* 2. ALL ACTIVE CHIPS / TABS -> Pure Monochrome Invert */
+.filter-opt-chip.active,
+.search-tag-chip.active,
+.guide-dict-tab.active,
+.my-policy-tab.active,
+.note-style-chip.active,
+.rw-tag-chip.active,
+.map-chip.active,
+.ob-mock-chip.active {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .filter-opt-chip.active,
+html[data-theme="dark"] .search-tag-chip.active,
+html[data-theme="dark"] .guide-dict-tab.active,
+html[data-theme="dark"] .my-policy-tab.active,
+html[data-theme="dark"] .note-style-chip.active,
+html[data-theme="dark"] .rw-tag-chip.active,
+html[data-theme="dark"] .map-chip.active,
+html[data-theme="dark"] .ob-mock-chip.active {
+  background: #F5F5F7 !important;
+  border-color: #F5F5F7 !important;
+  color: #111113 !important;
+}
+
+/* 3. FOCUS RINGS, BADGES, PILLS, ICONS, STARS, HEARTS -> Pure Monochrome */
+.search-bar-box:focus-within,
+.auth-input-box:focus-within,
+.note-form-input:focus,
+.note-form-textarea:focus,
+.rw-textarea:focus,
+.guide-search-bar:focus-within {
+  border-color: var(--text) !important;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06) !important;
+}
+html[data-theme="dark"] .search-bar-box:focus-within,
+html[data-theme="dark"] .auth-input-box:focus-within,
+html[data-theme="dark"] .note-form-input:focus,
+html[data-theme="dark"] .note-form-textarea:focus,
+html[data-theme="dark"] .rw-textarea:focus,
+html[data-theme="dark"] .guide-search-bar:focus-within {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08) !important;
+}
+
+.filter-active-dot {
+  background: var(--text) !important;
+}
+.search-action-btn.active {
+  color: var(--text) !important;
+}
+.active-filter-pill {
+  background: var(--surface) !important;
+  border-color: var(--chip-border) !important;
+  color: var(--text) !important;
+}
+
+.guide-cat-top,
+.guide-concept-photo-wrap {
+  background-color: #18181A !important;
+}
+.guide-quick-icon {
+  background: var(--surface) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text) !important;
+}
+.guide-quick-count,
+.guide-ai-badge,
+.guide-ai-spark,
+.guide-tip-label,
+.guide-concept-eyebrow,
+.my-stat-num span,
+.my-taste-strip-edit,
+.my-sheet-head-btn,
+.auth-eyebrow,
+.auth-switch-btn,
+.ob-visual-eyebrow,
+.ob-welcome-eyebrow,
+.results-heading span,
+.search-results-count span {
+  color: var(--text) !important;
+}
+.guide-ai-badge,
+.my-setting-pill,
+.my-provider-dot,
+.sheet-match {
+  background: var(--surface) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text) !important;
+}
+.guide-tip-box {
+  background: var(--surface) !important;
+  border-color: var(--card-border) !important;
+}
+.my-write-note-icon {
+  background: var(--surface) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text) !important;
+}
+.my-write-note-icon svg {
+  stroke: var(--text) !important;
+}
+.my-lang-option.active {
+  border-color: var(--text) !important;
+  background: var(--surface) !important;
+}
+.my-lang-check,
+.auth-valid-check.valid {
+  color: var(--text) !important;
+}
+.ob-dot.active,
+.ob-mock-fill,
+.ob-mock-orb,
+.ob-map-pin {
+  background: var(--text) !important;
+  border-color: var(--bg) !important;
+  box-shadow: none !important;
+}
+.ob-scan-line {
+  background: linear-gradient(90deg, transparent, var(--text), transparent) !important;
+  box-shadow: none !important;
+}
+
+/* Hearts & Stars -> Crisp Monochrome (Ink Black in Light, White in Dark; White on Dark Photos) */
+.review-star-gold,
+.review-stars-inline,
+.review-write-entry-icon,
+.rw-star-btn.active,
+.note-star-btn.active,
+.my-note-stars,
+.ob-mock-stars {
+  color: var(--text) !important;
+}
+.sheet-bar-like-btn.liked,
+.whisky-like-pill.liked,
+.map-card-icon-btn.liked,
+.guide-bottle-like-btn.liked,
+.my-col-unlike-btn.liked {
+  border-color: var(--text) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+.sheet-bar-like-btn.liked svg,
+.whisky-like-pill.liked svg,
+.map-card-icon-btn.liked svg,
+.guide-bottle-like-btn.liked svg,
+.my-col-unlike-btn.liked svg {
+  stroke: var(--text) !important;
+  fill: var(--text) !important;
+}
+.card-like-btn.liked svg {
+  stroke: #FFFFFF !important;
+  fill: #FFFFFF !important;
+}
+
+/* Map Controls & Pins -> Crisp Monochrome */
+.map-round-btn.active,
+.map-round-btn.explore-on {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"] .map-round-btn.active,
+html[data-theme="dark"] .map-round-btn.explore-on {
+  background: #F5F5F7 !important;
+  border-color: #F5F5F7 !important;
+  color: #111113 !important;
+}
+.map-round-badge {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+html[data-theme="dark"] .map-round-badge {
+  background: #F5F5F7 !important;
+  color: #111113 !important;
+  border-color: #0F0F10 !important;
+}
+.map-list-pill svg {
+  stroke: var(--text) !important;
+}
+.map-swipe-card.is-active {
+  border-color: var(--text) !important;
+}
+.se-pin-dot {
+  background: #18181B !important;
+  border-color: #FFFFFF !important;
+}
+.se-ping-ripple {
+  border-color: rgba(24, 24, 27, 0.45) !important;
+}
+.btn-naver {
+  background: var(--surface) !important;
+  border-color: var(--chip-border) !important;
+  color: var(--text) !important;
+}
+.btn-naver:active,
+.btn-naver.is-pressed {
+  background: var(--text) !important;
+  border-color: var(--text) !important;
+  color: var(--bg) !important;
+  box-shadow: none !important;
+}
+.slider-orb {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14) !important;
+}
+html[data-theme="dark"] .slider-orb {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.44) !important;
 }

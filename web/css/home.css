@@ -22,11 +22,8 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: var(--accent);
+  color: var(--muted);
   margin-bottom: 8px;
-}
-html[data-theme="dark"] .home-sum-eyebrow {
-  color: #82B99F;
 }
 
 .home-sum-title {
@@ -50,7 +47,7 @@ html[data-theme="dark"] .home-sum-eyebrow {
   border-radius: 22px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  box-shadow: 0 6px 24px rgba(24, 34, 29, 0.045);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
   padding: 18px 18px 10px 18px;
   margin-bottom: 18px;
 }
@@ -75,9 +72,9 @@ html[data-theme="dark"] .home-taste-card {
   gap: 6px;
   padding: 7px 13px;
   border-radius: 100px;
-  border: 1px solid rgba(30, 58, 47, 0.16);
-  background: rgba(30, 58, 47, 0.06);
-  color: var(--accent);
+  border: 1px solid var(--chip-border);
+  background: var(--card-bg);
+  color: var(--text);
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 700;
@@ -94,9 +91,9 @@ html[data-theme="dark"] .home-taste-card {
   stroke-width: 2;
 }
 html[data-theme="dark"] .home-taste-region-btn {
-  background: rgba(59, 125, 96, 0.18);
-  border-color: rgba(59, 125, 96, 0.34);
-  color: #BFE0D0;
+  background: #262629;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F5F5F7;
 }
 
 .home-taste-match-meta {
@@ -151,14 +148,14 @@ html[data-theme="dark"] .home-taste-region-btn {
 .home-taste-row-pill {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--accent);
-  background: rgba(30, 58, 47, 0.07);
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.06);
   padding: 2px 8px;
   border-radius: 100px;
 }
 html[data-theme="dark"] .home-taste-row-pill {
-  background: rgba(59, 125, 96, 0.18);
-  color: #BFE0D0;
+  background: rgba(255, 255, 255, 0.10);
+  color: #E5E5EA;
 }
 
 .home-taste-row-desc {
@@ -183,10 +180,10 @@ html[data-theme="dark"] .home-taste-row-pill {
   background: var(--track-neutral);
 }
 .home-taste-dot.on {
-  background: var(--accent);
+  background: var(--text);
 }
 html[data-theme="dark"] .home-taste-dot.on {
-  background: #3B7D60;
+  background: #F5F5F7;
 }
 
 .home-sum-actions {
@@ -259,10 +256,10 @@ html[data-theme="dark"] .home-retake-btn {
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.9px;
-  color: var(--accent);
+  color: var(--text);
 }
 html[data-theme="dark"] .quiz-step-counter {
-  color: #82B99F;
+  color: #F5F5F7;
 }
 
 .quiz-quick-btn {
@@ -304,20 +301,20 @@ html[data-theme="dark"] .quiz-step-counter {
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
-  bottom: -10px;
+  top: -8px;
+  bottom: -8px;
 }
 .quiz-seg.done {
-  background: rgba(30, 58, 47, 0.36);
+  background: rgba(0, 0, 0, 0.30);
 }
 .quiz-seg.active {
-  background: var(--accent);
+  background: var(--text);
 }
 html[data-theme="dark"] .quiz-seg.done {
-  background: rgba(59, 125, 96, 0.45);
+  background: rgba(255, 255, 255, 0.34);
 }
 html[data-theme="dark"] .quiz-seg.active {
-  background: #3B7D60;
+  background: #F5F5F7;
 }
 
 /* Spacious Stage (One Question at a Time) */
@@ -435,22 +432,22 @@ html[data-theme="dark"] .quiz-seg.active {
   transform: scale(0.96);
 }
 .location-chip.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFF;
+  background: #18181B;
+  border-color: #18181B;
+  color: #FFFFFF;
   font-weight: 600;
-  box-shadow: 0 4px 14px rgba(30, 58, 47, 0.24);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
 }
 html[data-theme="dark"] .location-chip {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.10);
 }
 html[data-theme="dark"] .location-chip.active {
-  background: #2E2E32;
-  border-color: rgba(255, 255, 255, 0.20);
-  color: #F2F2F5;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+  background: #F5F5F7;
+  border-color: #F5F5F7;
+  color: #111113;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.26);
 }
 
 /* ===== STEPS 2-5: SPACIOUS SLIDER PANEL ===== */
@@ -459,7 +456,7 @@ html[data-theme="dark"] .location-chip.active {
   border-radius: 22px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  box-shadow: 0 6px 24px rgba(24, 34, 29, 0.04);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
 }
 html[data-theme="dark"] .quiz-slider-panel {
   background: var(--surface);
@@ -471,8 +468,8 @@ html[data-theme="dark"] .quiz-slider-panel {
   margin-top: 22px;
   padding: 11px 14px;
   border-radius: 13px;
-  background: rgba(30, 58, 47, 0.055);
-  color: var(--accent);
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--text);
   font-size: 13.5px;
   font-weight: 600;
   text-align: center;
@@ -481,8 +478,8 @@ html[data-theme="dark"] .quiz-slider-panel {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 html[data-theme="dark"] .quiz-readout {
-  background: rgba(59, 125, 96, 0.14);
-  color: #BFE0D0;
+  background: rgba(255, 255, 255, 0.07);
+  color: #E5E5EA;
 }
 
 /* ===== MAGNETIC WAVE SLIDERS ===== */
@@ -601,20 +598,18 @@ html[data-theme="dark"] .slider-orb {
 }
 
 .cta-prev-btn {
-  flex-shrink: 0;
+  flex: 0 0 54px;
+  width: 54px;
   height: 54px;
-  padding: 0 18px 0 14px;
-  border-radius: 100px;
+  padding: 0;
+  border-radius: 50%;
   border: 1.2px solid var(--chip-border);
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -624,11 +619,11 @@ html[data-theme="dark"] .slider-orb {
   display: none;
 }
 .cta-prev-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 .cta-prev-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
   fill: none;
   stroke-width: 2.1;
@@ -638,7 +633,7 @@ html[data-theme="dark"] .slider-orb {
 html[data-theme="dark"] .cta-prev-btn {
   background: #202023;
   border-color: rgba(255, 255, 255, 0.12);
-  color: #F2F2F5;
+  color: #F5F5F7;
 }
 
 .cta-button {
@@ -646,21 +641,22 @@ html[data-theme="dark"] .cta-prev-btn {
   height: 54px;
   min-height: 54px;
   flex: 0 0 auto;
-  padding: 0 20px;
+  padding: 0 18px;
   border-radius: 100px;
   border: none;
   font-family: 'Pretendard', sans-serif;
-  font-size: 16px;
+  font-size: clamp(14.5px, 3.9vw, 15.5px);
   font-weight: 600;
-  color: #FFF;
-  background: var(--accent);
+  color: var(--cta-text);
+  background: var(--cta-bg);
   cursor: pointer;
   transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 6px 20px rgba(30, 58, 47, 0.26), 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: var(--cta-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
+  white-space: nowrap;
   position: relative;
   overflow: hidden;
   user-select: none;
@@ -669,29 +665,39 @@ html[data-theme="dark"] .cta-prev-btn {
 .cta-nav-row .cta-button {
   flex: 1 1 auto;
   width: auto;
+  min-width: 0;
 }
-.cta-button:active { transform: scale(0.98); background: var(--accent-secondary); }
-.cta-button svg { width: 18px; height: 18px; stroke: #FFF; fill: none; stroke-width: 2; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
+.cta-button span {
+  white-space: nowrap;
+}
+.cta-button:active { transform: scale(0.98); background: var(--cta-bg-hover); }
+.cta-button svg { width: 17px; height: 17px; stroke: #FFF; fill: none; stroke-width: 2; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
 .cta-count {
-  background: rgba(201, 168, 108, 0.24); padding: 3px 11px; border-radius: 100px;
-  font-size: 13.5px; font-weight: 600; color: #F7ECDA;
-  border: 0.5px solid rgba(201, 168, 108, 0.45);
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
+  white-space: nowrap;
 }
 html[data-theme="dark"] .cta-button {
-  background: #2F664E;
+  background: var(--cta-bg);
   color: #FFFFFF;
   font-weight: 600;
   border: none;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+  box-shadow: var(--cta-shadow);
 }
 html[data-theme="dark"] .cta-button:active {
-  background: #26533F;
+  background: var(--cta-bg-hover);
 }
 html[data-theme="dark"] .cta-button svg {
   stroke: #FFFFFF;
 }
 html[data-theme="dark"] .cta-count {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
   border: none;
   font-weight: 600;

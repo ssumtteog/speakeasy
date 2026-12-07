@@ -188,9 +188,8 @@ function createPinIcon(bar, isSaved, isSelected, isSearchMode) {
       <div class="se-ping-anchor">
         <span class="se-ping-ripple"></span>
         <svg class="se-ping-drop" viewBox="0 0 28 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14C1.5 22.8 14 32.5 14 32.5C14 32.5 26.5 22.8 26.5 14C26.5 7.1 20.9 1.5 14 1.5Z" fill="#C9A86C" stroke="#FFFFFF" stroke-width="2.2"/>
-          <circle cx="14" cy="13.5" r="4.8" fill="#1E3A2F"/>
-          <circle cx="14" cy="13.5" r="2" fill="#F7F4F0"/>
+          <path d="M14 1.5C7.1 1.5 1.5 7.1 1.5 14C1.5 22.8 14 32.5 14 32.5C14 32.5 26.5 22.8 26.5 14C26.5 7.1 20.9 1.5 14 1.5Z" fill="#18181B" stroke="#FFFFFF" stroke-width="2.2"/>
+          <circle cx="14" cy="13.5" r="4.6" fill="#FFFFFF"/>
         </svg>
       </div>
     `

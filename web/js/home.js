@@ -191,15 +191,16 @@ function updateQuizStepChrome() {
   });
 
   const prevBtn = document.getElementById('quizPrevBtn');
-  const prevLabel = document.getElementById('quizPrevLabel');
   const mainLabel = document.getElementById('ctaMainLabel');
   const iconSearch = document.getElementById('ctaIconSearch');
   const iconNext = document.getElementById('ctaIconNext');
   const countEl = document.getElementById('ctaCount');
   const isLast = homeQuizStep === HOME_QUIZ_TOTAL - 1;
 
-  if (prevBtn) prevBtn.classList.toggle('hidden', homeQuizStep === 0);
-  if (prevLabel) prevLabel.textContent = tl('이전', 'Back', '戻る');
+  if (prevBtn) {
+    prevBtn.classList.toggle('hidden', homeQuizStep === 0);
+    prevBtn.setAttribute('aria-label', tl('이전 단계', 'Previous step', '前の質問へ'));
+  }
   if (mainLabel) {
     mainLabel.textContent = isLast ? t('homeCta') : tl('다음', 'Next', '次へ');
   }

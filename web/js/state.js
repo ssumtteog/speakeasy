@@ -245,7 +245,7 @@ const I18N = {
     homeSub: '원하는 느낌을 선택하고 장소를 찾아보세요!',
     homeRegion: '지역 선택',
     sliderMood: '분위기', sliderPrice: '가격대', sliderSpace: '공간', sliderTaste: '취향',
-    homeCta: '내 취향에 맞는 바 찾기',
+    homeCta: '내 취향 바 찾기',
     searchTitle: '무엇을 찾으시나요?', searchCancel: '취소', filterTitle: '검색 필터',
     mapPlaceholder: '전국 바, 지역, 지하철역, 위스키 검색',
     editProfile: '편집',
