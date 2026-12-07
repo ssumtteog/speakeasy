@@ -1187,7 +1187,7 @@ function openSavedBarsCollectionSheet() {
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
             <div class="my-saved-item" data-col-bar="${b.id}">
-              <img class="map-list-thumb" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${b.name}" loading="lazy" />
+              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${b.name}" loading="lazy" />
               <div class="my-saved-info">
                 <div class="my-saved-top">
                   <span class="my-saved-name">${b.name}</span>
@@ -1239,6 +1239,7 @@ function openSavedBarsCollectionSheet() {
 
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
+  if (typeof hydrateRealBarPhotos === 'function') hydrateRealBarPhotos(sheetBody, false);
 }
 
 // ===== COLLECTION SHEET 2: TASTING NOTES LIST =====

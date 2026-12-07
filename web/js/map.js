@@ -380,7 +380,7 @@ function renderMapCardCarousel(bars) {
     return `
       <article class="map-swipe-card ${isActive ? 'is-active' : ''}" data-map-card-id="${bar.id}">
         <div class="map-swipe-thumb-wrap" data-map-open-detail="${bar.id}">
-          <img class="map-swipe-thumb" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <img class="map-swipe-thumb" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
           <span class="map-swipe-match">${tl('취향 ' + match + '%', match + '%', match + '%')}</span>
         </div>
         <div class="map-swipe-body">
@@ -425,6 +425,7 @@ function renderMapCardCarousel(bars) {
     });
   });
   carousel.querySelectorAll('.btn-naver').forEach(bindTouchHighlight);
+  if (typeof hydrateRealBarPhotos === 'function') hydrateRealBarPhotos(carousel, false);
 
   if (mapState.selectedBarId) {
     const idx = bars.findIndex(b => b.id === mapState.selectedBarId);
@@ -493,7 +494,7 @@ function openMapListSheet() {
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
             <div class="guide-brand-card" data-map-list-bar="${b.id}" style="padding:11px 12px;">
-              <img class="map-list-thumb" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${escapeReviewHtml(b.name)}" loading="lazy" />
+              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${escapeReviewHtml(b.name)}" loading="lazy" />
               <div class="guide-brand-info">
                 <div class="guide-brand-top">
                   <span class="guide-brand-name">${b.name}</span>
@@ -524,6 +525,7 @@ function openMapListSheet() {
 
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
+  if (typeof hydrateRealBarPhotos === 'function') hydrateRealBarPhotos(sheetBody, false);
 }
 
 function fitBarsOnMap(bars) {

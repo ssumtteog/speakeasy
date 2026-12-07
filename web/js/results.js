@@ -572,27 +572,177 @@ function hashBarId(id) {
   return Math.abs(h);
 }
 
+function getFallbackBarPhoto(bar) {
+  if (!bar) return BAR_INTERIOR_PHOTOS.classicWood;
+  if (bar.image) return bar.image;
+  const idx = typeof BARS !== 'undefined' ? BARS.findIndex(x => x.id === bar.id) : hashBarId(bar.id);
+  const safeIdx = idx >= 0 ? idx : hashBarId(bar.id);
+  return BAR_PHOTO_POOL[safeIdx % BAR_PHOTO_POOL.length];
+}
+
+// ===== LIVE GOOGLE PLACES REAL BAR PHOTOS (VIA SUPABASE EDGE FUNCTION get-bar-photo) =====
+const BAR_PHOTO_CACHE_KEY = 'speakeasy-bar-real-photos-v1';
+const BAR_PHOTO_TTL_MS = 12 * 60 * 60 * 1000; // 12h client cache
+let barRealPhotoCache = {};
+try {
+  const parsed = JSON.parse(safeGetStorage(BAR_PHOTO_CACHE_KEY) || '{}');
+  if (parsed && typeof parsed === 'object') barRealPhotoCache = parsed;
+} catch (e) { barRealPhotoCache = {}; }
+
+const barPhotoInflight = new Map();
+let barPhotoEndpointDisabled = false;
+let barPhotoPersistTimer = null;
+
+function saveBarPhotoCache() {
+  clearTimeout(barPhotoPersistTimer);
+  barPhotoPersistTimer = setTimeout(() => {
+    safeSetStorage(BAR_PHOTO_CACHE_KEY, JSON.stringify(barRealPhotoCache));
+  }, 400);
+}
+
+function getCachedRealBarPhoto(barId) {
+  const entry = barRealPhotoCache[barId];
+  if (!entry || !entry.url) return null;
+  if (entry.exp && Date.now() > entry.exp) return null;
+  return entry.url;
+}
+
 function getBarPhoto(bar) {
   if (!bar) return BAR_INTERIOR_PHOTOS.classicWood;
   if (bar.image) return bar.image;
-  const hay = [bar.name, bar.region, bar.subloc, bar.desc].join(' ');
-  if (/한옥|서촌|을지로|전주|고택|기와/.test(hay)) return BAR_INTERIOR_PHOTOS.hanokMood;
-  if (/LP|바이닐|재즈|레코드|음악|올드팝|아날로그/.test(hay)) return BAR_INTERIOR_PHOTOS.vintageVinyl;
-  if (/책장|서재|라이브러리|올드\s*바틀|희귀/.test(hay)) return BAR_INTERIOR_PHOTOS.maltLibrary;
-  if (/성수|한남|모던|미니멀|감각|제로\s*웨이스트/.test(hay)) return BAR_INTERIOR_PHOTOS.seongsuMinimal;
-  if (bar.price >= 5 || /청담|호텔|럭셔리|하이엔드/.test(hay)) {
-    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.luxuryLounge : BAR_INTERIOR_PHOTOS.maltLibrary;
+  const realUrl = getCachedRealBarPhoto(bar.id);
+  if (realUrl) return realUrl;
+  return getFallbackBarPhoto(bar);
+}
+
+function applyBarPhotoToDom(barId, url) {
+  if (!barId || !url) return;
+  document.querySelectorAll(`img[data-bar-photo-id="${barId}"]`).forEach(img => {
+    if (img.src !== url) {
+      img.onerror = () => {
+        // If a signed Google photo URI expires, clear cache entry and fall back gracefully
+        delete barRealPhotoCache[barId];
+        saveBarPhotoCache();
+        const b = BARS.find(x => x.id === barId);
+        img.onerror = null;
+        img.src = getFallbackBarPhoto(b);
+      };
+      img.src = url;
+    }
+  });
+}
+
+async function fetchRealBarPhoto(bar) {
+  if (!bar || bar.image || barPhotoEndpointDisabled) return null;
+  const cached = getCachedRealBarPhoto(bar.id);
+  if (cached) return cached;
+  if (barPhotoInflight.has(bar.id)) return barPhotoInflight.get(bar.id);
+  if (typeof hasLiveSupabase !== 'function' || !hasLiveSupabase()) return null;
+
+  const base = window.SPEAKEASY_SUPABASE.url.replace(/\/$/, '');
+  const key = window.SPEAKEASY_SUPABASE.anonKey;
+  const query = `${bar.naverQuery || bar.name} ${bar.city || ''}`.trim();
+
+  const p = (async () => {
+    try {
+      const res = await fetch(base + '/functions/v1/get-bar-photo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': key
+        },
+        body: JSON.stringify({
+          barId: bar.id,
+          query,
+          lat: bar.lat,
+          lng: bar.lng,
+          maxWidth: 800
+        })
+      });
+      if (res.status === 404 || res.status === 403 || res.status === 500) {
+        // Function not deployed yet or Places API key not enabled yet — stop spamming requests this session
+        barPhotoEndpointDisabled = true;
+        return null;
+      }
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => ({}));
+      if (data && data.photoUrl) {
+        barRealPhotoCache[bar.id] = { url: data.photoUrl, exp: Date.now() + BAR_PHOTO_TTL_MS };
+        saveBarPhotoCache();
+        applyBarPhotoToDom(bar.id, data.photoUrl);
+        return data.photoUrl;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    } finally {
+      barPhotoInflight.delete(bar.id);
+    }
+  })();
+
+  barPhotoInflight.set(bar.id, p);
+  return p;
+}
+
+const barPhotoQueue = [];
+let barPhotoActiveCount = 0;
+const BAR_PHOTO_MAX_CONCURRENT = 3;
+
+function drainBarPhotoQueue() {
+  if (barPhotoEndpointDisabled) {
+    barPhotoQueue.length = 0;
+    return;
   }
-  if (bar.space <= 1 || /혼술|카운터/.test(hay)) {
-    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.soloCounter : BAR_INTERIOR_PHOTOS.classicWood;
+  while (barPhotoActiveCount < BAR_PHOTO_MAX_CONCURRENT && barPhotoQueue.length > 0) {
+    const barId = barPhotoQueue.shift();
+    if (!barId || getCachedRealBarPhoto(barId) || barPhotoInflight.has(barId)) continue;
+    const bar = BARS.find(b => b.id === barId);
+    if (!bar) continue;
+    barPhotoActiveCount++;
+    fetchRealBarPhoto(bar).finally(() => {
+      barPhotoActiveCount--;
+      drainBarPhotoQueue();
+    });
   }
-  if (bar.mood >= 4) {
-    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.livelyModern : BAR_INTERIOR_PHOTOS.vintageVinyl;
+}
+
+function enqueueBarPhotoHydration(barId, priority) {
+  if (!barId || barPhotoEndpointDisabled || getCachedRealBarPhoto(barId) || barPhotoInflight.has(barId)) return;
+  if (barPhotoQueue.includes(barId)) return;
+  if (priority) barPhotoQueue.unshift(barId);
+  else barPhotoQueue.push(barId);
+  drainBarPhotoQueue();
+}
+
+let barPhotoObserver = null;
+function hydrateRealBarPhotos(containerEl, immediate) {
+  if (!containerEl || barPhotoEndpointDisabled) return;
+  const imgs = containerEl.querySelectorAll('img[data-bar-photo-id]');
+  if (!imgs.length) return;
+
+  if (immediate || typeof IntersectionObserver === 'undefined') {
+    imgs.forEach(img => enqueueBarPhotoHydration(img.dataset.barPhotoId, true));
+    return;
   }
-  if (bar.taste >= 4) {
-    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.maltLibrary : BAR_INTERIOR_PHOTOS.classicWood;
+
+  if (!barPhotoObserver) {
+    barPhotoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const img = entry.target;
+        barPhotoObserver.unobserve(img);
+        if (img.dataset.barPhotoId) {
+          enqueueBarPhotoHydration(img.dataset.barPhotoId, false);
+        }
+      });
+    }, { rootMargin: '180px 0px' });
   }
-  return BAR_PHOTO_POOL[hashBarId(bar.id) % BAR_PHOTO_POOL.length];
+
+  imgs.forEach(img => {
+    const id = img.dataset.barPhotoId;
+    if (!id || getCachedRealBarPhoto(id)) return;
+    barPhotoObserver.observe(img);
+  });
 }
 
 // ===== REUSABLE BAR CARD RENDERER =====
@@ -612,7 +762,7 @@ function renderBarCards(containerEl, bars, emptyMsg) {
     return `
       <div class="bar-card" data-bar-id="${bar.id}">
         <div class="bar-card-visual has-photo" data-open-detail="${bar.id}">
-          <img class="bar-card-photo" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <img class="bar-card-photo" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
           <div class="bar-card-scrim" aria-hidden="true"></div>
           <div class="visual-top">
             <span class="match-badge">${tl('취향 ' + bar.match + '% 일치', bar.match + '% Match', 'マッチ度 ' + bar.match + '%')}${distText ? ' · ' + distText : ''}${ratingBadge}</span>
@@ -661,6 +811,7 @@ function renderBarCards(containerEl, bars, emptyMsg) {
     el.addEventListener('click', () => openDetailSheet(el.dataset.openDetail));
   });
   containerEl.querySelectorAll('.btn-naver').forEach(bindTouchHighlight);
+  hydrateRealBarPhotos(containerEl, false);
 }
 
 // ===== RENDER RESULTS VIEW =====
@@ -736,7 +887,7 @@ function openDetailSheet(id) {
 
   sheetBody.innerHTML = `
     <div class="sheet-hero-photo-wrap">
-      <img class="sheet-hero-photo" src="${heroPhoto}" alt="${escapeReviewHtml(bar.name)}" />
+      <img class="sheet-hero-photo" data-bar-photo-id="${bar.id}" src="${heroPhoto}" alt="${escapeReviewHtml(bar.name)}" />
       <div class="sheet-hero-scrim" aria-hidden="true"></div>
       <span class="sheet-hero-mood-pill">${tLabel('mood', bar.mood - 1)} · ${tLabel('space', bar.space - 1)}</span>
     </div>
@@ -796,6 +947,7 @@ function openDetailSheet(id) {
   if (sheetNaverBtn) bindTouchHighlight(sheetNaverBtn);
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
+  hydrateRealBarPhotos(sheetBody, true);
 
   fetchReviewsForBar(bar.id).then(({ reviews, missingTable }) => {
     renderBarReviewsSection(bar.id, reviews, missingTable);
