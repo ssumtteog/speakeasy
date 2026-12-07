@@ -241,6 +241,10 @@ html[data-theme="dark"] .icon-moon { display: none; }
   position: absolute; inset: 0; z-index: 10;
   overflow: hidden;
 }
+button svg, a svg {
+  pointer-events: none;
+}
+
 .view {
   position: absolute; inset: 0;
   overflow-y: auto; overflow-x: hidden;
@@ -248,41 +252,55 @@ html[data-theme="dark"] .icon-moon { display: none; }
   overscroll-behavior-x: none;
   touch-action: pan-y;
   scrollbar-width: none;
-  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.26s ease;
+  z-index: 1;
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.26s ease, visibility 0s linear 0.34s;
 }
 .view::-webkit-scrollbar { display: none; }
 .view.view-enter-right {
   transition: none !important;
   transform: translateX(48px) !important;
   opacity: 0 !important;
-  pointer-events: none;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 .view.view-exit-left {
   transform: translateX(-28px) !important;
   opacity: 0 !important;
-  pointer-events: none;
+  visibility: hidden;
+  pointer-events: none !important;
 }
 
 .view-home {
   padding: 108px var(--side-pad) 175px var(--side-pad);
   transform: none;
   opacity: 1;
+  visibility: visible;
+  z-index: 2;
   pointer-events: auto;
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.26s ease, visibility 0s linear 0s;
 }
 .view-home.behind {
   transform: translateX(-28px);
   opacity: 0;
+  visibility: hidden;
+  z-index: 1;
   pointer-events: none;
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.26s ease, visibility 0s linear 0.34s;
 }
 
 .view-results {
   padding: 108px var(--side-pad) 110px var(--side-pad);
   transform: translateX(48px);
   opacity: 0;
+  visibility: hidden;
+  z-index: 1;
   pointer-events: none;
 }
 .view-results.active {
   transform: none;
   opacity: 1;
+  visibility: visible;
+  z-index: 2;
   pointer-events: auto;
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.26s ease, visibility 0s linear 0s;
 }
