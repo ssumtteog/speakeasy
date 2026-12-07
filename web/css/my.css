@@ -1008,6 +1008,7 @@ html[data-theme="dark"] .note-save-cta {
   background: transparent; border: none; width: 100%; text-align: left;
   font-family: inherit;
 }
+a.my-setting-row { text-decoration: none; color: inherit; box-sizing: border-box; }
 .my-setting-row.static { cursor: default; }
 .my-setting-row + .my-setting-row {
   border-top: 0.5px solid var(--divider);

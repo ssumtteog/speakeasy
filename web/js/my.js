@@ -730,6 +730,16 @@ function renderSettingsScreen() {
           <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
       </button>
+
+      <a class="my-setting-row" id="setProjectSiteRow" href="https://claude.ai/artifact/KYHcivBRgJhQZraZZMMeoJ" target="_blank" rel="noopener noreferrer">
+        <div class="my-setting-left">
+          <span class="my-setting-title">${tl('speakeasy 소개 사이트', 'About speakeasy', 'speakeasy紹介サイト')}</span>
+          <span class="my-setting-sub">${tl('앱 소개와 제작 회고 발표 보기', 'App overview and project retrospective', 'アプリ紹介と制作の振り返り')}</span>
+        </div>
+        <div class="guide-arrow">
+          <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </div>
+      </a>
     </div>
 
     <div class="settings-section-label">${state.lang === 'en' ? 'Policies' : (state.lang === 'ja' ? '利用規約' : '약관 및 정책')}</div>
