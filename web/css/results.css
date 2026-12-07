@@ -127,13 +127,91 @@ html[data-theme="dark"] .loading-overlay {
   transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
 }
 .bar-card-visual {
-  height: 112px;
+  height: 172px;
   position: relative;
   padding: 14px 16px;
   background-color: var(--card-visual-bg);
   display: flex; flex-direction: column; justify-content: space-between;
   cursor: pointer;
+  overflow: hidden;
   transition: background-color 0.25s ease;
+}
+.bar-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+.bar-card-visual:active .bar-card-photo {
+  transform: scale(1.03);
+}
+.bar-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 15, 13, 0.46) 0%,
+    rgba(10, 15, 13, 0.14) 42%,
+    rgba(10, 15, 13, 0.78) 100%
+  );
+  pointer-events: none;
+}
+.bar-card-visual.has-photo .match-badge {
+  background: rgba(16, 20, 18, 0.62);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #F7F4F0;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.bar-card-visual.has-photo .card-like-btn {
+  background: rgba(16, 20, 18, 0.56);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Detail Sheet Hero Interior Photo */
+.sheet-hero-photo-wrap {
+  position: relative;
+  width: 100%;
+  height: 186px;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: var(--card-visual-bg);
+}
+.sheet-hero-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.sheet-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 45%, rgba(0, 0, 0, 0.52) 100%);
+  pointer-events: none;
+}
+.sheet-hero-mood-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 11px;
+  border-radius: 100px;
+  background: rgba(16, 20, 18, 0.64);
+  border: 0.8px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #F7F4F0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
 }
 .visual-top {
   position: relative; z-index: 2;

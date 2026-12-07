@@ -543,6 +543,58 @@ function renderBarReviewsSection(barId, reviews, missingTable) {
   });
 }
 
+// ===== MOOD-MATCHED BAR INTERIOR PHOTO RESOLVER =====
+const BAR_INTERIOR_PHOTOS = {
+  classicWood: 'assets/bars/classic-wood.jpg',
+  luxuryLounge: 'assets/bars/luxury-lounge.jpg',
+  hanokMood: 'assets/bars/hanok-mood.jpg',
+  soloCounter: 'assets/bars/solo-counter.jpg',
+  livelyModern: 'assets/bars/lively-modern.jpg',
+  vintageVinyl: 'assets/bars/vintage-vinyl.jpg',
+  seongsuMinimal: 'assets/bars/seongsu-minimal.jpg',
+  maltLibrary: 'assets/bars/malt-library.jpg'
+};
+const BAR_PHOTO_POOL = [
+  BAR_INTERIOR_PHOTOS.classicWood,
+  BAR_INTERIOR_PHOTOS.luxuryLounge,
+  BAR_INTERIOR_PHOTOS.soloCounter,
+  BAR_INTERIOR_PHOTOS.maltLibrary,
+  BAR_INTERIOR_PHOTOS.seongsuMinimal,
+  BAR_INTERIOR_PHOTOS.vintageVinyl,
+  BAR_INTERIOR_PHOTOS.livelyModern,
+  BAR_INTERIOR_PHOTOS.hanokMood
+];
+
+function hashBarId(id) {
+  const s = String(id || '');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function getBarPhoto(bar) {
+  if (!bar) return BAR_INTERIOR_PHOTOS.classicWood;
+  if (bar.image) return bar.image;
+  const hay = [bar.name, bar.region, bar.subloc, bar.desc].join(' ');
+  if (/한옥|서촌|을지로|전주|고택|기와/.test(hay)) return BAR_INTERIOR_PHOTOS.hanokMood;
+  if (/LP|바이닐|재즈|레코드|음악|올드팝|아날로그/.test(hay)) return BAR_INTERIOR_PHOTOS.vintageVinyl;
+  if (/책장|서재|라이브러리|올드\s*바틀|희귀/.test(hay)) return BAR_INTERIOR_PHOTOS.maltLibrary;
+  if (/성수|한남|모던|미니멀|감각|제로\s*웨이스트/.test(hay)) return BAR_INTERIOR_PHOTOS.seongsuMinimal;
+  if (bar.price >= 5 || /청담|호텔|럭셔리|하이엔드/.test(hay)) {
+    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.luxuryLounge : BAR_INTERIOR_PHOTOS.maltLibrary;
+  }
+  if (bar.space <= 1 || /혼술|카운터/.test(hay)) {
+    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.soloCounter : BAR_INTERIOR_PHOTOS.classicWood;
+  }
+  if (bar.mood >= 4) {
+    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.livelyModern : BAR_INTERIOR_PHOTOS.vintageVinyl;
+  }
+  if (bar.taste >= 4) {
+    return (hashBarId(bar.id) % 2 === 0) ? BAR_INTERIOR_PHOTOS.maltLibrary : BAR_INTERIOR_PHOTOS.classicWood;
+  }
+  return BAR_PHOTO_POOL[hashBarId(bar.id) % BAR_PHOTO_POOL.length];
+}
+
 // ===== REUSABLE BAR CARD RENDERER =====
 function renderBarCards(containerEl, bars, emptyMsg) {
   if (bars.length === 0) {
@@ -556,9 +608,12 @@ function renderBarCards(containerEl, bars, emptyMsg) {
     const ratingStat = barRatingStatsMap[bar.id];
     const ratingBadge = ratingStat ? ' · ★ ' + ratingStat.avg + ' (' + ratingStat.count + ')' : '';
     const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
+    const photoSrc = getBarPhoto(bar);
     return `
       <div class="bar-card" data-bar-id="${bar.id}">
-        <div class="bar-card-visual" data-open-detail="${bar.id}">
+        <div class="bar-card-visual has-photo" data-open-detail="${bar.id}">
+          <img class="bar-card-photo" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <div class="bar-card-scrim" aria-hidden="true"></div>
           <div class="visual-top">
             <span class="match-badge">${tl('취향 ' + bar.match + '% 일치', bar.match + '% Match', 'マッチ度 ' + bar.match + '%')}${distText ? ' · ' + distText : ''}${ratingBadge}</span>
             <button class="card-like-btn ${isLiked ? 'liked' : ''}" data-like-id="${bar.id}" aria-label="${tl('찜하기', 'Save bar', '保存する')}">
@@ -677,8 +732,14 @@ function openDetailSheet(id) {
   const bar = { ...raw, match: calcMatch(raw) };
   const isBarLiked = state.likes.has(bar.id);
   const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
+  const heroPhoto = getBarPhoto(bar);
 
   sheetBody.innerHTML = `
+    <div class="sheet-hero-photo-wrap">
+      <img class="sheet-hero-photo" src="${heroPhoto}" alt="${escapeReviewHtml(bar.name)}" />
+      <div class="sheet-hero-scrim" aria-hidden="true"></div>
+      <span class="sheet-hero-mood-pill">${tLabel('mood', bar.mood - 1)} · ${tLabel('space', bar.space - 1)}</span>
+    </div>
     <div class="sheet-title-row">
       <div class="sheet-bar-name">${bar.name}</div>
       <div class="sheet-title-actions">

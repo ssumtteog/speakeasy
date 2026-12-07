@@ -295,12 +295,18 @@
             </button>
           </div>
 
-          <div class="map-bottom-dock">
-            <button class="map-list-pill" id="mapListPill">
-              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span id="mapListPillText">저장한 바 0곳 · 목록</span>
-            </button>
-            <div class="map-preview-card" id="mapPreviewCard"></div>
+          <div class="map-bottom-dock" id="mapBottomDock">
+            <div class="map-dock-header">
+              <button type="button" class="map-list-pill" id="mapListPill">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="mapListPillText">내 주변 추천 바 · 목록</span>
+              </button>
+              <button type="button" class="map-carousel-toggle" id="mapCarouselToggle" aria-label="카드 접기/펼치기">
+                <span id="mapCarouselToggleText">접기</span>
+                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+            <div class="map-card-carousel" id="mapCardCarousel"></div>
           </div>
         </div>
 

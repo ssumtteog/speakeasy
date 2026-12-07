@@ -8,8 +8,11 @@ const mapState = {
   markersLayer: null,
   city: '전체',
   query: '',
-  exploreAll: false, // Default OFF: ONLY saved(찜) bars show as clean location pings!
+  exploreAll: false, // When user has saved bars: shows saved bars first; if 0 saved bars, auto-shows nearby/recommended bars!
   selectedBarId: null,
+  carouselCollapsed: false,
+  carouselBars: [],
+  ignoreCarouselScroll: false,
   hasCenteredOnUser: false
 };
 
@@ -145,8 +148,31 @@ function getMapMatchingBars() {
 function getMapVisiblePins() {
   const q = mapState.query.trim();
   const candidates = getMapMatchingBars();
-  if (q || mapState.exploreAll) return candidates;
-  return candidates.filter(b => state.likes.has(b.id));
+  let list;
+  if (q || mapState.exploreAll) {
+    list = candidates.slice();
+  } else {
+    const saved = candidates.filter(b => state.likes.has(b.id));
+    // Naver Map feel: if user has saved bars show them, otherwise automatically show nearby / top-matched bars!
+    list = saved.length > 0 ? saved : candidates.slice();
+  }
+
+  // Sort smartly: saved first (when mixed), then closest to user or map center, then taste match
+  const center = state.userLocation
+    ? state.userLocation
+    : (mapState.leafletMap ? mapState.leafletMap.getCenter() : { lat: 37.535, lng: 126.995 });
+  list.sort((a, b) => {
+    const da = calcDistanceKm(center.lat, center.lng, a.lat, a.lng);
+    const db = calcDistanceKm(center.lat, center.lng, b.lat, b.lng);
+    return da - db || calcMatch(b) - calcMatch(a);
+  });
+  return list;
+}
+
+function isShowingSavedOnly() {
+  if (mapState.query.trim() || mapState.exploreAll) return false;
+  const candidates = getMapMatchingBars();
+  return candidates.some(b => state.likes.has(b.id));
 }
 
 function createPinIcon(bar, isSaved, isSelected, isSearchMode) {
@@ -219,36 +245,46 @@ function updateZoomLabelState() {
   el.classList.toggle('map-zoomed-in', z >= 13);
 }
 
-function refreshMapMarkers() {
+function refreshMapMarkers(skipCarouselRebuild) {
   const savedCountEl = document.getElementById('mapSavedCount');
-  const listPill = document.getElementById('mapListPill');
   const listPillText = document.getElementById('mapListPillText');
   const exploreBtn = document.getElementById('mapExploreAllBtn');
   const savedBtn = document.getElementById('mapFocusSavedBtn');
+  const dock = document.getElementById('mapBottomDock');
+  const toggleBtn = document.getElementById('mapCarouselToggle');
+  const toggleTxt = document.getElementById('mapCarouselToggleText');
 
+  const savedOnly = isShowingSavedOnly();
   if (savedCountEl) savedCountEl.textContent = String(state.likes.size);
-  if (exploreBtn) exploreBtn.classList.toggle('explore-on', mapState.exploreAll);
-  if (savedBtn) savedBtn.classList.toggle('active', !mapState.exploreAll && !mapState.query.trim());
+  if (exploreBtn) exploreBtn.classList.toggle('explore-on', mapState.exploreAll || !savedOnly);
+  if (savedBtn) savedBtn.classList.toggle('active', savedOnly);
 
   const q = mapState.query.trim();
   const visibleBars = getMapVisiblePins();
 
   if (listPillText) {
     if (q) {
-      listPillText.textContent = tl(`"${q}" 검색 결과 ${visibleBars.length}곳 · 목록`, `"${q}" · ${visibleBars.length} bars · List`, `「${q}」${visibleBars.length}軒・一覧`);
-    } else if (mapState.exploreAll) {
+      listPillText.textContent = tl(`"${q}" ${visibleBars.length}곳 · 목록`, `"${q}" · ${visibleBars.length} · List`, `「${q}」${visibleBars.length}軒・一覧`);
+    } else if (savedOnly) {
       listPillText.textContent = tl(
-        `${mapState.city === '전체' ? '전국 위스키 바 ' : mapState.city + ' 위스키 바 '}${visibleBars.length}곳 · 목록`,
-        `${mapState.city === '전체' ? 'All Bars' : tRegion(mapState.city)} · ${visibleBars.length} · List`,
-        `${mapState.city === '전체' ? '全国のバー' : tRegion(mapState.city) + 'のバー'} ${visibleBars.length}軒・一覧`
+        `${mapState.city === '전체' ? '저장한 바 ' : mapState.city + ' 저장한 바 '}${visibleBars.length}곳 · 목록`,
+        `${mapState.city === '전체' ? 'Saved Bars' : tRegion(mapState.city) + ' Saved'} · ${visibleBars.length}`,
+        `${mapState.city === '전체' ? '保存したバー' : tRegion(mapState.city) + 'の保存'} ${visibleBars.length}軒`
       );
     } else {
       listPillText.textContent = tl(
-        `${mapState.city === '전체' ? '저장한 바 ' : mapState.city + ' 저장한 바 '}${visibleBars.length}곳 · 목록`,
-        `${mapState.city === '전체' ? 'Saved Bars' : tRegion(mapState.city) + ' Saved'} · ${visibleBars.length} · List`,
-        `${mapState.city === '전체' ? '保存したバー' : tRegion(mapState.city) + 'の保存'} ${visibleBars.length}軒・一覧`
+        `${mapState.city === '전체' ? (state.userLocation ? '내 주변 바 ' : '주변 추천 바 ') : mapState.city + ' 위스키 바 '}${visibleBars.length}곳 · 목록`,
+        `${mapState.city === '전체' ? 'Nearby Bars' : tRegion(mapState.city) + ' Bars'} · ${visibleBars.length}`,
+        `${mapState.city === '전체' ? '周辺のバー' : tRegion(mapState.city) + 'のバー'} ${visibleBars.length}軒`
       );
     }
+  }
+
+  // Ensure a bar is selected if cards exist so active marker + card stay synced
+  if (visibleBars.length > 0 && (!mapState.selectedBarId || !visibleBars.some(b => b.id === mapState.selectedBarId))) {
+    mapState.selectedBarId = visibleBars[0].id;
+  } else if (visibleBars.length === 0) {
+    mapState.selectedBarId = null;
   }
 
   if (mapState.leafletMap && mapState.markersLayer && typeof L !== 'undefined') {
@@ -258,109 +294,167 @@ function refreshMapMarkers() {
       const isSaved = state.likes.has(bar.id);
       const isSelected = mapState.selectedBarId === bar.id;
       const marker = L.marker([lat, lng], {
-        icon: createPinIcon(bar, isSaved, isSelected, Boolean(q)),
+        icon: createPinIcon(bar, isSaved, isSelected, Boolean(q) || isSelected),
         zIndexOffset: isSelected ? 1000 : (isSaved ? 500 : 100)
       });
       marker.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
-        selectMapBar(bar.id, true);
+        mapState.carouselCollapsed = false;
+        selectMapBar(bar.id, true, true);
       });
       marker.addTo(mapState.markersLayer);
     });
     updateZoomLabelState();
   }
 
-  if (mapState.selectedBarId) {
-    const stillHere = visibleBars.some(b => b.id === mapState.selectedBarId);
-    if (stillHere) {
-      renderMapPreviewCard(mapState.selectedBarId);
-      if (listPill) listPill.classList.add('hidden');
-    } else {
-      closeMapPreviewCard();
-    }
-  } else if (listPill) {
-    listPill.classList.remove('hidden');
+  if (dock) dock.classList.toggle('collapsed', mapState.carouselCollapsed);
+  if (toggleBtn) toggleBtn.classList.toggle('hidden', visibleBars.length === 0);
+  if (toggleTxt) {
+    toggleTxt.textContent = mapState.carouselCollapsed
+      ? tl('카드 보기', 'Show Cards', 'カード表示')
+      : tl('접기', 'Hide', '閉じる');
+  }
+
+  if (!skipCarouselRebuild) {
+    renderMapCardCarousel(visibleBars.slice(0, 18));
+  } else {
+    highlightActiveCarouselCard(mapState.selectedBarId);
   }
 }
 
-function renderMapPreviewCard(barId) {
-  const card = document.getElementById('mapPreviewCard');
-  const listPill = document.getElementById('mapListPill');
-  const bar = BARS.find(b => b.id === barId);
-  if (!card || !bar) return;
-
-  const isLiked = state.likes.has(bar.id);
-  const match = calcMatch(bar);
-  const distText = formatDistanceText(getBarDistanceKm(bar));
-  const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
-
-  card.innerHTML = `
-    <div class="map-card-head">
-      <div class="map-card-title-wrap">
-        <div class="map-card-title-row">
-          <span class="map-card-name">${bar.name}</span>
-          <span class="map-card-match">${tl('취향 ' + match + '%', match + '% Match', 'マッチ ' + match + '%')}</span>
-        </div>
-        <div class="map-card-sub">
-          ${distText ? `<strong style="color:var(--text);">${distText}</strong><span>·</span>` : ''}
-          <span>${tRegion(bar.city)} ${bar.region} (${bar.station})</span>
-          <span>·</span>
-          <span>${bar.priceText}</span>
-        </div>
-      </div>
-      <div class="map-card-head-actions">
-        <button class="map-card-icon-btn ${isLiked ? 'liked' : ''}" id="mapCardLikeBtn" aria-label="${tl('바 저장', 'Save bar', '保存')}">
-          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        </button>
-        <button class="map-card-icon-btn" id="mapCardCloseBtn" aria-label="${tl('닫기', 'Close', '閉じる')}">
-          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="map-card-meta">${bar.desc}</div>
-    <div class="map-card-tags">
-      ${bar.whiskeys.slice(0, 3).map(w => `<span class="whiskey-tag">${w}</span>`).join('')}
-    </div>
-    <div class="map-card-actions">
-      <button class="btn-detail" id="mapCardDetailBtn">${tl('상세정보', 'Details', '詳細')}</button>
-      <a class="btn-naver" id="mapCardNaverBtn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        ${tl('네이버 지도 길찾기', 'Directions', 'Naver地図でルート')}
-      </a>
-    </div>
-  `;
-
-  card.classList.add('visible');
-  if (listPill) listPill.classList.add('hidden');
-
-  document.getElementById('mapCardLikeBtn')?.addEventListener('click', () => {
-    toggleLike(bar.id);
-    showToast(state.likes.has(bar.id) ? bar.name + ' 저장됨 (지도에 핑 표시)' : bar.name + ' 저장 해제됨');
+function highlightActiveCarouselCard(barId) {
+  const carousel = document.getElementById('mapCardCarousel');
+  if (!carousel) return;
+  carousel.querySelectorAll('.map-swipe-card').forEach(el => {
+    el.classList.toggle('is-active', el.dataset.mapCardId === barId);
   });
-  document.getElementById('mapCardCloseBtn')?.addEventListener('click', closeMapPreviewCard);
-  document.getElementById('mapCardDetailBtn')?.addEventListener('click', () => openDetailSheet(bar.id));
-  const naverBtn = document.getElementById('mapCardNaverBtn');
-  if (naverBtn) bindTouchHighlight(naverBtn);
 }
 
-function selectMapBar(barId, shouldFly) {
+function scrollCarouselToBar(barId) {
+  const carousel = document.getElementById('mapCardCarousel');
+  if (!carousel || !barId) return;
+  const target = carousel.querySelector(`.map-swipe-card[data-map-card-id="${barId}"]`);
+  if (!target) return;
+  mapState.ignoreCarouselScroll = true;
+  const left = target.offsetLeft - Math.max(0, (carousel.clientWidth - target.offsetWidth) / 2);
+  carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  highlightActiveCarouselCard(barId);
+  clearTimeout(window.__mapCarouselScrollUnlock);
+  window.__mapCarouselScrollUnlock = setTimeout(() => {
+    mapState.ignoreCarouselScroll = false;
+  }, 420);
+}
+
+function panMapAboveCarousel(bar) {
+  if (!mapState.leafletMap || !bar) return;
+  const map = mapState.leafletMap;
+  const z = Math.max(map.getZoom(), 14);
+  if (!mapState.carouselCollapsed) {
+    const pt = map.project([bar.lat, bar.lng], z);
+    // Offset map center slightly downward so the selected pin stays cleanly above the bottom card carousel
+    const offsetLl = map.unproject([pt.x, pt.y + 56], z);
+    map.flyTo(offsetLl, z, { duration: 0.48 });
+  } else {
+    map.flyTo([bar.lat, bar.lng], z, { duration: 0.48 });
+  }
+}
+
+function renderMapCardCarousel(bars) {
+  const carousel = document.getElementById('mapCardCarousel');
+  if (!carousel) return;
+  mapState.carouselBars = bars || [];
+
+  if (!bars || bars.length === 0) {
+    carousel.innerHTML = '';
+    carousel.classList.add('empty');
+    return;
+  }
+
+  carousel.classList.remove('empty');
+  carousel.innerHTML = bars.map(bar => {
+    const isLiked = state.likes.has(bar.id);
+    const isActive = mapState.selectedBarId === bar.id;
+    const match = calcMatch(bar);
+    const distText = formatDistanceText(getBarDistanceKm(bar));
+    const photoSrc = typeof getBarPhoto === 'function' ? getBarPhoto(bar) : '';
+    const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
+    return `
+      <article class="map-swipe-card ${isActive ? 'is-active' : ''}" data-map-card-id="${bar.id}">
+        <div class="map-swipe-thumb-wrap" data-map-open-detail="${bar.id}">
+          <img class="map-swipe-thumb" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <span class="map-swipe-match">${tl('취향 ' + match + '%', match + '%', match + '%')}</span>
+        </div>
+        <div class="map-swipe-body">
+          <div>
+            <div class="map-swipe-top">
+              <div class="map-swipe-titles" data-map-open-detail="${bar.id}">
+                <div class="map-swipe-name">${bar.name}</div>
+                <div class="map-swipe-sub">${distText ? `<strong>${distText}</strong> · ` : ''}${tRegion(bar.city)} ${bar.region} · ${bar.station}</div>
+                <div class="map-swipe-price">${bar.priceText} · ${bar.whiskeys.slice(0, 2).join(', ')}</div>
+              </div>
+              <button type="button" class="map-card-icon-btn ${isLiked ? 'liked' : ''}" data-map-like-id="${bar.id}" aria-label="${tl('바 저장', 'Save bar', '保存')}">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="map-swipe-actions">
+            <button type="button" class="btn-detail" data-map-open-detail="${bar.id}">${tl('상세정보', 'Details', '詳細')}</button>
+            <a class="btn-naver" href="${naverUrl}" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>${tl('네이버 지도', 'Naver Map', 'Naver地図')}</span>
+            </a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  carousel.querySelectorAll('[data-map-open-detail]').forEach(el => {
+    el.addEventListener('click', () => openDetailSheet(el.dataset.mapOpenDetail));
+  });
+  carousel.querySelectorAll('[data-map-like-id]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.mapLikeId;
+      const b = BARS.find(x => x.id === id);
+      toggleLike(id);
+      if (b) {
+        showToast(state.likes.has(id)
+          ? tl(b.name + ' 저장됨 (지도에 핑 표시)', 'Saved ' + b.name, b.name + 'を保存しました')
+          : tl(b.name + ' 저장 해제됨', 'Removed ' + b.name, b.name + 'の保存を解除しました'));
+      }
+    });
+  });
+  carousel.querySelectorAll('.btn-naver').forEach(bindTouchHighlight);
+
+  if (mapState.selectedBarId) {
+    const idx = bars.findIndex(b => b.id === mapState.selectedBarId);
+    if (idx > 0) {
+      requestAnimationFrame(() => scrollCarouselToBar(mapState.selectedBarId));
+    }
+  }
+}
+
+function selectMapBar(barId, shouldFly, shouldScrollCard) {
   const bar = BARS.find(b => b.id === barId);
   if (!bar) return;
   mapState.selectedBarId = barId;
-  refreshMapMarkers();
-  if (shouldFly && mapState.leafletMap) {
-    const nextZoom = Math.max(mapState.leafletMap.getZoom(), 14);
-    mapState.leafletMap.flyTo([bar.lat, bar.lng], nextZoom, { duration: 0.55 });
+  const inCarousel = mapState.carouselBars.some(b => b.id === barId);
+  refreshMapMarkers(inCarousel);
+  if (shouldScrollCard !== false) {
+    scrollCarouselToBar(barId);
+  }
+  if (shouldFly) {
+    panMapAboveCarousel(bar);
   }
 }
 
 function closeMapPreviewCard() {
-  mapState.selectedBarId = null;
-  const card = document.getElementById('mapPreviewCard');
-  const listPill = document.getElementById('mapListPill');
-  if (card) card.classList.remove('visible');
-  if (listPill) listPill.classList.remove('hidden');
-  refreshMapMarkers();
+  mapState.carouselCollapsed = true;
+  const dock = document.getElementById('mapBottomDock');
+  const toggleTxt = document.getElementById('mapCarouselToggleText');
+  if (dock) dock.classList.add('collapsed');
+  if (toggleTxt) toggleTxt.textContent = tl('카드 보기', 'Show Cards', 'カード表示');
 }
 
 function openMapListSheet() {
@@ -399,7 +493,8 @@ function openMapListSheet() {
           const isSaved = state.likes.has(b.id);
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
-            <div class="guide-brand-card" data-map-list-bar="${b.id}" style="padding:13px 14px;">
+            <div class="guide-brand-card" data-map-list-bar="${b.id}" style="padding:11px 12px;">
+              <img class="map-list-thumb" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${escapeReviewHtml(b.name)}" loading="lazy" />
               <div class="guide-brand-info">
                 <div class="guide-brand-top">
                   <span class="guide-brand-name">${b.name}</span>
@@ -531,8 +626,9 @@ function initMapControls() {
   cityChips.forEach(chip => {
     chip.addEventListener('click', () => {
       mapState.city = chip.dataset.mcity;
+      mapState.selectedBarId = null;
+      mapState.carouselCollapsed = false;
       cityChips.forEach(c => c.classList.toggle('active', c === chip));
-      closeMapPreviewCard();
       const preset = MAP_CITY_VIEWS[mapState.city] || MAP_CITY_VIEWS['전체'];
       if (mapState.leafletMap) {
         mapState.leafletMap.flyTo([preset.lat, preset.lng], preset.zoom, { duration: 0.6 });
@@ -546,6 +642,7 @@ function initMapControls() {
   if (mapInput) {
     mapInput.addEventListener('input', () => {
       mapState.query = mapInput.value;
+      mapState.carouselCollapsed = false;
       if (mapClear) mapClear.classList.toggle('visible', mapInput.value.length > 0);
       refreshMapMarkers();
       const matches = getMapVisiblePins();
@@ -558,8 +655,8 @@ function initMapControls() {
     mapClear.addEventListener('click', () => {
       mapInput.value = '';
       mapState.query = '';
+      mapState.selectedBarId = null;
       mapClear.classList.remove('visible');
-      closeMapPreviewCard();
       refreshMapMarkers();
     });
   }
@@ -569,39 +666,79 @@ function initMapControls() {
     mapState.exploreAll = false;
     mapState.query = '';
     mapState.city = '전체';
+    mapState.selectedBarId = null;
+    mapState.carouselCollapsed = false;
     cityChips.forEach(c => c.classList.toggle('active', c.dataset.mcity === '전체'));
     if (mapInput) mapInput.value = '';
     if (mapClear) mapClear.classList.remove('visible');
     const savedBars = BARS.filter(b => state.likes.has(b.id));
     refreshMapMarkers();
     if (!savedBars.length) {
-      showToast('저장한 바가 없어요. 하트(♡)를 누르면 지도에 핑으로 찍혀요!');
+      showToast(tl('저장한 바가 없어 주변 추천 바를 보여드려요', 'No saved bars yet — showing nearby picks', '保存したバーがないため周辺のバーを表示しています'));
     } else {
       fitBarsOnMap(savedBars);
-      showToast(`저장한 바 ${savedBars.length}곳을 모두 표시했어요`);
+      showToast(tl(`저장한 바 ${savedBars.length}곳을 모두 표시했어요`, `Showing all ${savedBars.length} saved bars`, `保存したバー${savedBars.length}軒を表示しました`));
     }
   });
 
   // Right floating button 2: Optional toggle to explore all 69 nationwide bars
   document.getElementById('mapExploreAllBtn')?.addEventListener('click', () => {
     mapState.exploreAll = !mapState.exploreAll;
+    mapState.selectedBarId = null;
+    mapState.carouselCollapsed = false;
     refreshMapMarkers();
-    showToast(mapState.exploreAll ? `전국 위스키 바 ${BARS.length}곳 둘러보기 켜짐` : '저장한 바 위치 핑만 깔끔하게 표시해요');
+    showToast(mapState.exploreAll
+      ? tl(`전국 위스키 바 ${BARS.length}곳 둘러보기 켜짐`, `Exploring all ${BARS.length} whisky bars`, `全国${BARS.length}軒のバーを表示中`)
+      : tl('저장한 바 우선 표시로 돌아가요', 'Showing your saved bars first', '保存したバー優先表示に戻しました'));
   });
 
   // Right floating button 3: Move to My Current GPS Location
   document.getElementById('mapResetBtn')?.addEventListener('click', () => {
-    closeMapPreviewCard();
+    mapState.carouselCollapsed = false;
     if (state.userLocation) {
       updateMapUserLocation(state.userLocation.lat, state.userLocation.lng, 'force');
-      showToast('현재 위치로 이동했어요');
+      refreshMapMarkers();
+      showToast(tl('현재 위치 주변 바를 표시했어요', 'Centered on nearby bars', '現在地周辺のバーを表示しました'));
     } else {
       requestWebUserLocation('force');
-      showToast('현재 위치를 확인하고 있어요...');
+      showToast(tl('현재 위치를 확인하고 있어요...', 'Finding your current location…', '現在地を確認しています…'));
     }
   });
 
   document.getElementById('mapListPill')?.addEventListener('click', openMapListSheet);
+  document.getElementById('mapCarouselToggle')?.addEventListener('click', () => {
+    mapState.carouselCollapsed = !mapState.carouselCollapsed;
+    refreshMapMarkers(true);
+  });
+
+  // Sync horizontal card swipe -> active marker + smooth map pan (Naver Map style!)
+  const carouselEl = document.getElementById('mapCardCarousel');
+  if (carouselEl) {
+    let swipeTimer = null;
+    carouselEl.addEventListener('scroll', () => {
+      if (mapState.ignoreCarouselScroll) return;
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => {
+        const cards = Array.from(carouselEl.querySelectorAll('.map-swipe-card'));
+        if (!cards.length) return;
+        const center = carouselEl.scrollLeft + carouselEl.clientWidth / 2;
+        let best = cards[0];
+        let bestDist = Infinity;
+        cards.forEach(card => {
+          const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+          const d = Math.abs(cardCenter - center);
+          if (d < bestDist) {
+            bestDist = d;
+            best = card;
+          }
+        });
+        const nextId = best && best.dataset.mapCardId;
+        if (nextId && nextId !== mapState.selectedBarId) {
+          selectMapBar(nextId, true, false);
+        }
+      }, 110);
+    }, { passive: true });
+  }
 }
 
 function renderMapView() {

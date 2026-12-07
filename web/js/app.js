@@ -291,7 +291,7 @@ window.__speakeasyBridge = {
 
   function isInsideHorizontalScroll(target) {
     if (!target || !target.closest) return false;
-    return !!target.closest('input, textarea, #sortBar, .sort-option, .onboarding-screen, .onboarding-slides, .location-scroll, .glossary-strip, .pairing-strip, .whisky-shelf, .whisky-search-shelf, .slider-track, .map-chips-scroll, #leafletMap, #searchCancelBtn, #searchClearBtn, #recentClearAllBtn, [data-recent-del]');
+    return !!target.closest('input, textarea, #sortBar, .sort-option, .onboarding-screen, .onboarding-slides, .location-scroll, .glossary-strip, .pairing-strip, .whisky-shelf, .whisky-search-shelf, .slider-track, .map-chips-scroll, .map-card-carousel, #leafletMap, #searchCancelBtn, #searchClearBtn, #recentClearAllBtn, [data-recent-del]');
   }
 
   function triggerBackAction() {

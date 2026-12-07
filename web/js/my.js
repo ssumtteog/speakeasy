@@ -1187,6 +1187,7 @@ function openSavedBarsCollectionSheet() {
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
             <div class="my-saved-item" data-col-bar="${b.id}">
+              <img class="map-list-thumb" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${b.name}" loading="lazy" />
               <div class="my-saved-info">
                 <div class="my-saved-top">
                   <span class="my-saved-name">${b.name}</span>
