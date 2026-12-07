@@ -1,3 +1,167 @@
+// ===== BREATHABLE 5-STEP CURATION WIZARD =====
+let homeQuizStep = 0;
+const HOME_QUIZ_TOTAL = 5;
+
+const QUIZ_STEP_COPY = [
+  {
+    title: () => tl('어느 지역을 찾으시나요?', 'Where are you heading?', 'どのエリアでお探しですか？'),
+    helper: () => tl('방문하고 싶은 지역을 선택해 주세요. 전국 전체에서 찾을 수도 있어요.', 'Pick the area you’d like to explore, or browse across South Korea.', '訪れたいエリアを選んでください。韓国全体から探すこともできます。')
+  },
+  {
+    title: () => tl('분위기', 'Atmosphere', '雰囲気'),
+    helper: () => tl('당신이 원하는 바 공간의 분위기를 이야기해 주세요.', 'Tell us the kind of mood and energy you’re in for tonight.', '今夜過ごしたいバー空間の雰囲気を教えてください。')
+  },
+  {
+    title: () => tl('가격대', 'Price Range', '価格帯'),
+    helper: () => tl('한 잔 기준으로 부담 없이 즐길 수 있는 가격대를 알려주세요.', 'Let us know your comfortable budget per glass.', '1杯あたり、気軽に楽しめる価格帯を選んでください。')
+  },
+  {
+    title: () => tl('공간', 'Setting', '過ごし方'),
+    helper: () => tl('혼자 조용히 즐기고 싶은지, 함께 어울리고 싶은지 알려주세요.', 'Are you unwinding solo at the bar, or sharing drinks with company?', 'ひとりで静かに楽しむか、誰かと語り合うかを選んでください。')
+  },
+  {
+    title: () => tl('위스키 취향', 'Whisky Style', 'ウイスキーの好み'),
+    helper: () => tl('가볍고 달콤한 스타일부터 묵직하고 강렬한 풍미까지, 선호하는 느낌을 골라주세요.', 'From light and sweet pours to bold, smoky depth — pick your flavor vibe.', '軽やかで甘い一杯から重厚でスモーキーな味わいまで、お好みをどうぞ。')
+  }
+];
+
+const QUIZ_READOUTS = {
+  mood: [
+    () => tl('아주 조용하고 프라이빗한 대화 공간', 'Whisper-quiet & intimate conversation', 'とても静かで落ち着いた隠れ家空間'),
+    () => tl('차분하고 아늑한 클래식 바 무드', 'Calm, cozy classic bar mood', '穏やかで心地よいクラシックな空間'),
+    () => tl('적당히 여유롭고 균형 잡힌 분위기', 'Relaxed & balanced atmosphere', '程よく心地よいバランスの取れた雰囲気'),
+    () => tl('기분 좋은 음악과 활기가 감도는 공간', 'Upbeat energy with lively music', '心地よい音楽と活気のある空間'),
+    () => tl('열기 넘치고 트렌디한 소셜 바', 'Vibrant & bustling social energy', 'にぎやかで華やかなソーシャルバー')
+  ],
+  price: [
+    () => tl('부담 없이 즐기는 1만원대 가성비 바', 'Easy-going value pours (~₩10k/glass)', '気軽に楽しめる1万ウォン台のお手頃バー'),
+    () => tl('합리적인 1~2만원대 데일리 바', 'Everyday approachable (~₩15–20k/glass)', '日常使いしやすい1〜2万ウォン台'),
+    () => tl('퀄리티와 가격의 균형 잡힌 2만원대', 'Balanced quality & price (~₩20–25k/glass)', '質と価格のバランスが良い2万ウォン台'),
+    () => tl('특별한 날 어울리는 세련된 고급 바', 'Refined & upscale (~₩25–35k/glass)', '特別な夜にふさわしい上質なバー'),
+    () => tl('최상급 바틀과 서비스의 하이엔드 바', 'Top-shelf luxury & rare bottles (₩35k+)', '希少ボトルと極上の空間（3.5万ウォン〜）')
+  ],
+  space: [
+    () => tl('혼술에 최적인 바텐더 앞 카운터 좌석', 'Ideal for solo sipping at the counter', 'ひとり飲みに最適なカウンター中心'),
+    () => tl('혼자서도, 둘이서도 편안한 아담한 공간', 'Cozy for solo visits or a quiet duo', 'ひとりでもふたりでも居心地の良い空間'),
+    () => tl('데이트나 소규모 대화에 딱 좋은 자리', 'Great for dates & intimate catch-ups', 'デートや少人数にぴったりの席'),
+    () => tl('친구들과 여유롭게 어울리기 좋은 테이블', 'Comfortable tables for small groups', '友人とゆったり過ごせるテーブル席'),
+    () => tl('여럿이 함께 즐기기 좋은 넉넉한 라운지', 'Spacious lounge built for groups', '大人数でも楽しめる開放的なラウンジ')
+  ],
+  taste: [
+    () => tl('가볍고 달콤해 입문자도 편한 스타일', 'Light, sweet & super beginner-friendly', '軽やかで甘く、初心者にも優しいスタイル'),
+    () => tl('부드러운 과일·꿀·바닐라 향 위주', 'Smooth orchard fruit, honey & vanilla', 'フルーティーで蜂蜜・バニラ香る味わい'),
+    () => tl('다양한 스타일을 고루 즐기는 밸런스', 'Well-rounded mix of classic styles', '幅広いスタイルをバランスよく楽しむ'),
+    () => tl('깊은 셰리 오크와 묵직한 풍미', 'Rich sherry oak & full-bodied depth', '濃厚なシェリー樽と深みのあるボディ'),
+    () => tl('강렬한 피트 스모크·고도수 매니아 취향', 'Bold Islay smoke & high-proof pours', '力強いピートスモーク・高アルコール派')
+  ]
+};
+
+function updateQuizReadout(key) {
+  const el = document.getElementById('quizReadout-' + key);
+  if (!el || !QUIZ_READOUTS[key]) return;
+  const val = Math.max(1, Math.min(5, Number(state.prefs[key]) || 1));
+  const fn = QUIZ_READOUTS[key][val - 1];
+  if (fn) el.textContent = fn();
+}
+
+function updateAllQuizReadouts() {
+  ['mood', 'price', 'space', 'taste'].forEach(updateQuizReadout);
+}
+
+function updateQuizStepChrome() {
+  const counterEl = document.getElementById('quizStepCounter');
+  if (counterEl) {
+    counterEl.textContent = '0' + (homeQuizStep + 1) + ' / 0' + HOME_QUIZ_TOTAL;
+  }
+  document.querySelectorAll('#quizProgressSegs .quiz-seg').forEach((seg, idx) => {
+    seg.classList.toggle('active', idx === homeQuizStep);
+    seg.classList.toggle('done', idx < homeQuizStep);
+  });
+
+  const prevBtn = document.getElementById('quizPrevBtn');
+  const prevLabel = document.getElementById('quizPrevLabel');
+  const mainLabel = document.getElementById('ctaMainLabel');
+  const iconSearch = document.getElementById('ctaIconSearch');
+  const iconNext = document.getElementById('ctaIconNext');
+  const countEl = document.getElementById('ctaCount');
+  const isLast = homeQuizStep === HOME_QUIZ_TOTAL - 1;
+
+  if (prevBtn) prevBtn.classList.toggle('hidden', homeQuizStep === 0);
+  if (prevLabel) prevLabel.textContent = tl('이전', 'Back', '戻る');
+  if (mainLabel) {
+    mainLabel.textContent = isLast ? t('homeCta') : tl('다음', 'Next', '次へ');
+  }
+  if (iconSearch) iconSearch.style.display = isLast ? '' : 'none';
+  if (iconNext) iconNext.style.display = isLast ? 'none' : '';
+  if (countEl) countEl.style.display = isLast ? '' : 'none';
+}
+
+function goToQuizStep(nextStep, instant) {
+  const target = Math.max(0, Math.min(HOME_QUIZ_TOTAL - 1, nextStep));
+  const steps = Array.from(document.querySelectorAll('#quizStage .quiz-step'));
+  const prevStep = homeQuizStep;
+  const prevEl = steps[prevStep];
+  const nextEl = steps[target];
+  if (!nextEl) return;
+
+  homeQuizStep = target;
+  updateQuizStepChrome();
+
+  if (instant || prevStep === target) {
+    steps.forEach((el, idx) => {
+      el.classList.remove('enter-from-right', 'enter-from-left', 'exit-to-left', 'exit-to-right');
+      el.classList.toggle('active', idx === target);
+    });
+    positionAllOrbs(true);
+    return;
+  }
+
+  const goingForward = target > prevStep;
+  steps.forEach(el => el.classList.remove('enter-from-right', 'enter-from-left', 'exit-to-left', 'exit-to-right'));
+
+  if (prevEl) {
+    prevEl.classList.remove('active');
+    prevEl.classList.add(goingForward ? 'exit-to-left' : 'exit-to-right');
+  }
+
+  nextEl.classList.add(goingForward ? 'enter-from-right' : 'enter-from-left');
+  void nextEl.offsetWidth;
+  nextEl.classList.remove('enter-from-right', 'enter-from-left');
+  nextEl.classList.add('active');
+
+  // Position magnetic orb cleanly inside the newly revealed step
+  const track = nextEl.querySelector('.slider-track');
+  if (track) {
+    const pos = parseInt(track.dataset.selected, 10) || 0;
+    positionOrb(track, pos, true);
+  }
+
+  clearTimeout(window.__quizStepCleanup);
+  window.__quizStepCleanup = setTimeout(() => {
+    steps.forEach((el, idx) => {
+      if (idx !== homeQuizStep) {
+        el.classList.remove('exit-to-left', 'exit-to-right', 'enter-from-right', 'enter-from-left');
+      }
+    });
+  }, 360);
+}
+
+function updateHomeQuizLanguage() {
+  QUIZ_STEP_COPY.forEach((copy, idx) => {
+    const tEl = document.getElementById('qTitle' + idx);
+    const hEl = document.getElementById('qHelper' + idx);
+    if (tEl) tEl.textContent = copy.title();
+    if (hEl) hEl.textContent = copy.helper();
+  });
+  const quickBtn = document.getElementById('quizQuickResultBtn');
+  if (quickBtn) {
+    quickBtn.textContent = tl('바로 결과 보기 ›', 'Skip to Results ›', 'すぐ結果を見る ›');
+  }
+  updateAllQuizReadouts();
+  updateQuizStepChrome();
+  updateCtaCount();
+}
+
 // ===== MAGNETIC WAVE SLIDERS =====
 function positionOrb(track, targetPos, instant, prevPos) {
   const dots = track.querySelectorAll('.slider-dot');
@@ -89,6 +253,7 @@ document.querySelectorAll('.slider-track').forEach(track => {
       postToNative({ type: 'PREFS', prefs: state.prefs, region: state.region });
       if (typeof scheduleCloudSync === 'function') scheduleCloudSync('prefs');
       positionOrb(track, nextPos, false, prevPos);
+      updateQuizReadout(key);
       updateCtaCount();
     });
   });
@@ -109,6 +274,7 @@ function applyPrefsToUI() {
   document.querySelectorAll('.location-chip').forEach(chip => {
     chip.classList.toggle('active', chip.dataset.region === state.region);
   });
+  updateAllQuizReadouts();
 }
 
 // ===== MATCHING ALGORITHM =====
@@ -198,7 +364,26 @@ function startSearchTransition() {
   requestAnimationFrame(tick);
 }
 
-document.getElementById('ctaButton').addEventListener('click', startSearchTransition);
+document.getElementById('ctaButton')?.addEventListener('click', () => {
+  if (homeQuizStep < HOME_QUIZ_TOTAL - 1) {
+    goToQuizStep(homeQuizStep + 1, false);
+  } else {
+    startSearchTransition();
+  }
+});
+document.getElementById('quizPrevBtn')?.addEventListener('click', () => {
+  if (homeQuizStep > 0) goToQuizStep(homeQuizStep - 1, false);
+});
+document.getElementById('quizQuickResultBtn')?.addEventListener('click', startSearchTransition);
+document.querySelectorAll('#quizProgressSegs .quiz-seg').forEach(seg => {
+  seg.addEventListener('click', () => {
+    const idx = parseInt(seg.dataset.qjump, 10);
+    if (!isNaN(idx)) goToQuizStep(idx, false);
+  });
+});
+updateQuizStepChrome();
+updateAllQuizReadouts();
+window.addEventListener('resize', () => positionAllOrbs(true));
 document.getElementById('backBtn').addEventListener('click', () => {
   const authEl = document.getElementById('authScreen');
   if (authEl && authEl.classList.contains('open') && typeof closeAuthScreen === 'function') {

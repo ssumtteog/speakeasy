@@ -355,22 +355,9 @@ function applyLanguage(lang, silentNative) {
     if (k && span) span.textContent = t(k);
   });
 
-  // Home view static strings
-  const homeTitle = document.querySelector('#viewHome .page-title');
-  if (homeTitle) homeTitle.textContent = t('homeTitle');
-  const homeSub = document.querySelector('#viewHome .page-subtitle');
-  if (homeSub) homeSub.textContent = t('homeSub');
-  const locLabel = document.querySelector('#viewHome .location-label');
-  if (locLabel) {
-    const svg = locLabel.querySelector('svg');
-    locLabel.innerHTML = (svg ? svg.outerHTML : '') + ' ' + t('homeRegion');
-  }
+  // Home view static strings (5-step focused curation wizard)
   document.querySelectorAll('#locationScroll .location-chip').forEach(chip => {
     chip.textContent = tRegion(chip.dataset.region);
-  });
-  const sliderKeys = ['sliderMood', 'sliderPrice', 'sliderSpace', 'sliderTaste'];
-  document.querySelectorAll('#viewHome .slider-title').forEach((el, idx) => {
-    if (sliderKeys[idx]) el.textContent = t(sliderKeys[idx]);
   });
   const endpointLabels = [
     [tl('조용함', 'Quiet', '静か'), tl('활기찬', 'Lively', 'にぎやか')],
@@ -385,9 +372,8 @@ function applyLanguage(lang, silentNative) {
     if (spans[0]) spans[0].textContent = pair[0];
     if (spans[1]) spans[1].textContent = pair[1];
   });
-  const ctaTextSpan = document.querySelector('#ctaButton > span:not(.cta-count)');
-  if (ctaTextSpan) ctaTextSpan.textContent = t('homeCta');
-  if (typeof updateCtaCount === 'function') updateCtaCount();
+  if (typeof updateHomeQuizLanguage === 'function') updateHomeQuizLanguage();
+  else if (typeof updateCtaCount === 'function') updateCtaCount();
 
   // Loading overlay
   const loadTxt = document.querySelector('#loadingOverlay .loading-text');

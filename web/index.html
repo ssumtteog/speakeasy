@@ -49,89 +49,124 @@
 
       <!-- VIEW STACK -->
       <div class="views-container">
-        <!-- VIEW 1: HOME -->
+        <!-- VIEW 1: HOME (BREATHABLE 1-QUESTION-PER-PAGE CURATION) -->
         <div class="view view-home" id="viewHome">
-          <div class="page-title">어떤 바를 원하시나요?</div>
-          <div class="page-subtitle">원하는 느낌을 선택하고 장소를 찾아보세요!</div>
-
-          <div class="location-section">
-            <div class="location-label">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              지역 선택
+          <div class="quiz-top-bar">
+            <div class="quiz-top-meta">
+              <span class="quiz-step-counter" id="quizStepCounter">01 / 05</span>
+              <button type="button" class="quiz-quick-btn" id="quizQuickResultBtn">바로 결과 보기 ›</button>
             </div>
-            <div class="location-scroll" id="locationScroll">
-              <div class="location-chip active" data-region="전체">전국</div>
-              <div class="location-chip" data-region="서울">서울</div>
-              <div class="location-chip" data-region="경기">경기</div>
-              <div class="location-chip" data-region="인천">인천</div>
-              <div class="location-chip" data-region="부산">부산</div>
-              <div class="location-chip" data-region="대구">대구</div>
-              <div class="location-chip" data-region="대전">대전</div>
-              <div class="location-chip" data-region="광주">광주</div>
-              <div class="location-chip" data-region="강원">강원</div>
-              <div class="location-chip" data-region="충청">충청</div>
-              <div class="location-chip" data-region="전라">전라</div>
-              <div class="location-chip" data-region="경상">경상</div>
-              <div class="location-chip" data-region="제주">제주</div>
+            <div class="quiz-progress-segs" id="quizProgressSegs" role="tablist" aria-label="취향 테스트 단계">
+              <button type="button" class="quiz-seg active" data-qjump="0" aria-label="1단계 지역"></button>
+              <button type="button" class="quiz-seg" data-qjump="1" aria-label="2단계 분위기"></button>
+              <button type="button" class="quiz-seg" data-qjump="2" aria-label="3단계 가격대"></button>
+              <button type="button" class="quiz-seg" data-qjump="3" aria-label="4단계 공간"></button>
+              <button type="button" class="quiz-seg" data-qjump="4" aria-label="5단계 취향"></button>
             </div>
           </div>
 
-          <div class="section-divider"></div>
+          <div class="quiz-stage" id="quizStage">
+            <!-- STEP 1: LOCATION -->
+            <section class="quiz-step active" data-qstep="0">
+              <div class="quiz-eyebrow">STEP 01 · LOCATION</div>
+              <h1 class="quiz-title" id="qTitle0">어느 지역을 찾으시나요?</h1>
+              <p class="quiz-helper" id="qHelper0">방문하고 싶은 지역을 선택해 주세요. 전국 전체에서 찾을 수도 있어요.</p>
+              <div class="location-grid" id="locationScroll">
+                <div class="location-chip active" data-region="전체">전국</div>
+                <div class="location-chip" data-region="서울">서울</div>
+                <div class="location-chip" data-region="경기">경기</div>
+                <div class="location-chip" data-region="인천">인천</div>
+                <div class="location-chip" data-region="부산">부산</div>
+                <div class="location-chip" data-region="대구">대구</div>
+                <div class="location-chip" data-region="대전">대전</div>
+                <div class="location-chip" data-region="광주">광주</div>
+                <div class="location-chip" data-region="강원">강원</div>
+                <div class="location-chip" data-region="충청">충청</div>
+                <div class="location-chip" data-region="전라">전라</div>
+                <div class="location-chip" data-region="경상">경상</div>
+                <div class="location-chip" data-region="제주">제주</div>
+              </div>
+            </section>
 
-          <div class="slider-section">
-            <div class="slider-title">분위기</div>
-            <div class="slider-track" data-slider="mood" data-selected="0">
-              <div class="slider-track-base"><div class="slider-track-glow"></div></div>
-              <div class="slider-orb"><div class="slider-orb-core"></div></div>
-              <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
-            </div>
-            <div class="slider-labels"><span class="slider-label">조용함</span><span class="slider-label">활기찬</span></div>
-          </div>
+            <!-- STEP 2: MOOD -->
+            <section class="quiz-step" data-qstep="1">
+              <div class="quiz-eyebrow">STEP 02 · MOOD</div>
+              <h1 class="quiz-title" id="qTitle1">분위기</h1>
+              <p class="quiz-helper" id="qHelper1">당신이 원하는 바 공간의 분위기를 이야기해 주세요.</p>
+              <div class="quiz-slider-panel">
+                <div class="slider-track" data-slider="mood" data-selected="0">
+                  <div class="slider-track-base"><div class="slider-track-glow"></div></div>
+                  <div class="slider-orb"><div class="slider-orb-core"></div></div>
+                  <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
+                </div>
+                <div class="slider-labels"><span class="slider-label">조용함</span><span class="slider-label">활기찬</span></div>
+                <div class="quiz-readout" id="quizReadout-mood">아주 조용하고 프라이빗한 대화 공간</div>
+              </div>
+            </section>
 
-          <div class="slider-section">
-            <div class="slider-title">가격대</div>
-            <div class="slider-track" data-slider="price" data-selected="3">
-              <div class="slider-track-base"><div class="slider-track-glow"></div></div>
-              <div class="slider-orb"><div class="slider-orb-core"></div></div>
-              <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
-            </div>
-            <div class="slider-labels"><span class="slider-label">가성비</span><span class="slider-label">프리미엄</span></div>
-          </div>
+            <!-- STEP 3: PRICE -->
+            <section class="quiz-step" data-qstep="2">
+              <div class="quiz-eyebrow">STEP 03 · PRICE</div>
+              <h1 class="quiz-title" id="qTitle2">가격대</h1>
+              <p class="quiz-helper" id="qHelper2">한 잔 기준으로 부담 없이 즐길 수 있는 가격대를 알려주세요.</p>
+              <div class="quiz-slider-panel">
+                <div class="slider-track" data-slider="price" data-selected="3">
+                  <div class="slider-track-base"><div class="slider-track-glow"></div></div>
+                  <div class="slider-orb"><div class="slider-orb-core"></div></div>
+                  <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
+                </div>
+                <div class="slider-labels"><span class="slider-label">가성비</span><span class="slider-label">프리미엄</span></div>
+                <div class="quiz-readout" id="quizReadout-price">특별한 날 즐기기 좋은 고급 바</div>
+              </div>
+            </section>
 
-          <div class="slider-section">
-            <div class="slider-title">공간</div>
-            <div class="slider-track" data-slider="space" data-selected="2">
-              <div class="slider-track-base"><div class="slider-track-glow"></div></div>
-              <div class="slider-orb"><div class="slider-orb-core"></div></div>
-              <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
-            </div>
-            <div class="slider-labels"><span class="slider-label">혼술하기 좋은</span><span class="slider-label">모임에 좋은</span></div>
-          </div>
+            <!-- STEP 4: SPACE -->
+            <section class="quiz-step" data-qstep="3">
+              <div class="quiz-eyebrow">STEP 04 · SPACE</div>
+              <h1 class="quiz-title" id="qTitle3">공간</h1>
+              <p class="quiz-helper" id="qHelper3">혼자 조용히 즐기고 싶은지, 함께 어울리고 싶은지 알려주세요.</p>
+              <div class="quiz-slider-panel">
+                <div class="slider-track" data-slider="space" data-selected="2">
+                  <div class="slider-track-base"><div class="slider-track-glow"></div></div>
+                  <div class="slider-orb"><div class="slider-orb-core"></div></div>
+                  <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
+                </div>
+                <div class="slider-labels"><span class="slider-label">혼술하기 좋은</span><span class="slider-label">모임에 좋은</span></div>
+                <div class="quiz-readout" id="quizReadout-space">데이트나 소규모 모임에 딱 좋은 자리</div>
+              </div>
+            </section>
 
-          <div class="slider-section">
-            <div class="slider-title">취향</div>
-            <div class="slider-track" data-slider="taste" data-selected="3">
-              <div class="slider-track-base"><div class="slider-track-glow"></div></div>
-              <div class="slider-orb"><div class="slider-orb-core"></div></div>
-              <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
-              <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
-            </div>
-            <div class="slider-labels"><span class="slider-label">가볍고 달콤한</span><span class="slider-label">무겁고 강한</span></div>
+            <!-- STEP 5: TASTE -->
+            <section class="quiz-step" data-qstep="4">
+              <div class="quiz-eyebrow">STEP 05 · TASTE</div>
+              <h1 class="quiz-title" id="qTitle4">취향</h1>
+              <p class="quiz-helper" id="qHelper4">가볍고 달콤한 스타일부터 묵직하고 강렬한 풍미까지, 선호하는 위스키 느낌을 골라주세요.</p>
+              <div class="quiz-slider-panel">
+                <div class="slider-track" data-slider="taste" data-selected="3">
+                  <div class="slider-track-base"><div class="slider-track-glow"></div></div>
+                  <div class="slider-orb"><div class="slider-orb-core"></div></div>
+                  <div class="slider-dot" data-pos="0" data-value="1"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="1" data-value="2"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="2" data-value="3"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="3" data-value="4"><div class="outer"><div class="inner"></div></div></div>
+                  <div class="slider-dot" data-pos="4" data-value="5"><div class="outer"><div class="inner"></div></div></div>
+                </div>
+                <div class="slider-labels"><span class="slider-label">가볍고 달콤한</span><span class="slider-label">무겁고 강한</span></div>
+                <div class="quiz-readout" id="quizReadout-taste">깊고 복합적인 셰리·스모키 풍미</div>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -284,13 +319,20 @@
         <div class="loading-percent" id="loadingPercent">0%</div>
       </div>
 
-      <!-- CTA BUTTON -->
+      <!-- CTA BUTTON (STEP NAVIGATION + FINAL MATCH CTA) -->
       <div class="cta-container" id="ctaContainer">
-        <button class="cta-button" id="ctaButton">
-          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>내 취향에 맞는 바 찾기</span>
-          <span class="cta-count" id="ctaCount">12곳</span>
-        </button>
+        <div class="cta-nav-row" id="ctaNavRow">
+          <button type="button" class="cta-prev-btn hidden" id="quizPrevBtn" aria-label="이전 단계">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <span id="quizPrevLabel">이전</span>
+          </button>
+          <button type="button" class="cta-button" id="ctaButton">
+            <svg class="cta-icon-search" id="ctaIconSearch" viewBox="0 0 24 24" style="display:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span id="ctaMainLabel">다음</span>
+            <svg class="cta-icon-next" id="ctaIconNext" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            <span class="cta-count" id="ctaCount" style="display:none;">12곳</span>
+          </button>
+        </div>
       </div>
 
       <!-- GLASS BOTTOM NAV -->

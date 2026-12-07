@@ -1,68 +1,254 @@
-/* ===== HOME CONTENT ===== */
-.page-title {
-  color: var(--text);
-  font-size: clamp(24px, 6.8vw, 28px);
-  font-weight: 600; margin-top: 8px; line-height: 1.3; letter-spacing: -0.5px;
-  transition: color 0.25s ease;
+/* ===== HOME CONTENT: BREATHABLE 1-QUESTION-PER-PAGE WIZARD ===== */
+.view-home {
+  display: flex;
+  flex-direction: column;
 }
-.page-subtitle {
+
+.quiz-top-bar {
+  flex-shrink: 0;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.quiz-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.quiz-step-counter {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  color: var(--accent);
+}
+html[data-theme="dark"] .quiz-step-counter {
+  color: #82B99F;
+}
+
+.quiz-quick-btn {
+  border: none;
+  background: transparent;
   color: var(--text-light);
-  font-size: 14px; font-weight: 400; margin-top: 6px; margin-bottom: 28px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.quiz-quick-btn:active {
+  opacity: 0.65;
+}
+
+.quiz-progress-segs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.quiz-seg {
+  height: 4px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: var(--track-neutral);
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+  transition: background-color 0.28s ease, transform 0.2s ease;
+}
+/* Expanded invisible vertical tap hitbox so thin progress segments are easy to tap */
+.quiz-seg::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: -10px;
+}
+.quiz-seg.done {
+  background: rgba(30, 58, 47, 0.36);
+}
+.quiz-seg.active {
+  background: var(--accent);
+}
+html[data-theme="dark"] .quiz-seg.done {
+  background: rgba(59, 125, 96, 0.45);
+}
+html[data-theme="dark"] .quiz-seg.active {
+  background: #3B7D60;
+}
+
+/* Spacious Stage (One Question at a Time) */
+.quiz-stage {
+  position: relative;
+  flex: 1;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.quiz-step {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-54%) translateX(44px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1),
+    opacity 0.26s ease,
+    visibility 0s linear 0.34s;
+}
+.quiz-step.enter-from-right {
+  transition: none !important;
+  transform: translateY(-54%) translateX(44px) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.quiz-step.enter-from-left {
+  transition: none !important;
+  transform: translateY(-54%) translateX(-44px) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.quiz-step.exit-to-left {
+  transform: translateY(-54%) translateX(-32px) !important;
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.quiz-step.exit-to-right {
+  transform: translateY(-54%) translateX(32px) !important;
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.quiz-step.active {
+  transform: translateY(-54%) translateX(0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 0.85, 0.36, 1),
+    opacity 0.26s ease,
+    visibility 0s linear 0s;
+}
+
+.quiz-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.quiz-title {
+  color: var(--text);
+  font-size: clamp(26px, 7.2vw, 31px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.65px;
+  margin: 0;
   transition: color 0.25s ease;
 }
 
-/* ===== LOCATION CHIPS ===== */
-.location-section { margin-bottom: 30px; }
-.location-label {
-  font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px;
-  display: flex; align-items: center; gap: 6px;
+.quiz-helper {
+  color: var(--text-light);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.2px;
+  margin: 10px 0 34px 0;
+  word-break: keep-all;
   transition: color 0.25s ease;
 }
-.location-scroll {
-  display: flex; gap: 8px;
-  overflow-x: auto; overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  touch-action: pan-x;
-  padding-bottom: 4px; scrollbar-width: none;
-  margin-left: calc(var(--side-pad) * -1);
-  margin-right: calc(var(--side-pad) * -1);
-  padding-left: var(--side-pad);
-  padding-right: var(--side-pad);
+
+/* ===== STEP 1: BREATHABLE REGION GRID ===== */
+.location-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 9px;
 }
-.location-scroll::-webkit-scrollbar { display: none; }
 .location-chip {
-  flex-shrink: 0; padding: 9px 18px; border-radius: 100px;
-  font-size: 14px; font-weight: 500; color: var(--text);
-  background: transparent; border: 1.2px solid var(--chip-border);
+  flex-shrink: 0;
+  padding: 11px 19px;
+  border-radius: 100px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.2px solid var(--chip-border);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-  white-space: nowrap; user-select: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.14s ease;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
+}
+.location-chip:active {
+  transform: scale(0.96);
 }
 .location-chip.active {
-  background: var(--accent); border-color: var(--accent);
-  color: #FFF; font-weight: 600;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFF;
+  font-weight: 600;
   box-shadow: 0 4px 14px rgba(30, 58, 47, 0.24);
 }
+html[data-theme="dark"] .location-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.10);
+}
 html[data-theme="dark"] .location-chip.active {
-  background: #2E2E32; border-color: rgba(255, 255, 255, 0.18);
-  color: #F2F2F5; font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  background: #2E2E32;
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #F2F2F5;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
 }
 
-.section-divider {
-  height: 1px; background: var(--divider);
-  margin: 4px 0 32px 0; transition: background-color 0.25s ease;
+/* ===== STEPS 2-5: SPACIOUS SLIDER PANEL ===== */
+.quiz-slider-panel {
+  padding: 28px 18px 22px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 6px 24px rgba(24, 34, 29, 0.04);
+}
+html[data-theme="dark"] .quiz-slider-panel {
+  background: var(--surface);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+
+.quiz-readout {
+  margin-top: 22px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: rgba(30, 58, 47, 0.055);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: -0.2px;
+  line-height: 1.4;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+html[data-theme="dark"] .quiz-readout {
+  background: rgba(59, 125, 96, 0.14);
+  color: #BFE0D0;
 }
 
 /* ===== MAGNETIC WAVE SLIDERS ===== */
-.slider-section { margin-bottom: 36px; }
-.slider-title {
-  font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 18px;
-  transition: color 0.25s ease;
-}
 .slider-track {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 4px; margin-bottom: 10px; position: relative;
+  padding: 0 4px; margin-bottom: 14px; position: relative;
   user-select: none;
 }
 .slider-track-base {
@@ -73,7 +259,6 @@ html[data-theme="dark"] .location-chip.active {
   pointer-events: none;
   transition: background-color 0.25s ease;
 }
-/* Smooth flowing magnetic glow along the track */
 .slider-track-glow {
   position: absolute; top: 0; bottom: 0; width: 38%;
   left: 0;
@@ -84,7 +269,6 @@ html[data-theme="dark"] .location-chip.active {
   will-change: left;
 }
 
-/* Magnetic floating orb that flows smoothly from old dot -> new dot */
 .slider-orb {
   position: absolute;
   top: 50%;
@@ -96,7 +280,6 @@ html[data-theme="dark"] .location-chip.active {
   background-color: var(--dot-outer-active);
   box-shadow: 0 0 18px rgba(30, 58, 47, 0.16), 0 2px 6px rgba(30, 58, 47, 0.10);
   transform: translate(-50%, -50%) scaleX(1) scaleY(1);
-  /* Snappy Easy Ease In: magnetic acceleration into smooth arrival */
   transition:
     left 0.24s cubic-bezier(0.48, 0.04, 0.2, 1),
     width 0.22s cubic-bezier(0.48, 0.04, 0.2, 1),
@@ -137,7 +320,6 @@ html[data-theme="dark"] .slider-orb {
   transition: transform 0.32s cubic-bezier(0.42, 0, 0.2, 1), background-color 0.25s ease;
 }
 
-/* Directional magnetic wave ripple on intermediate & target dots */
 @keyframes magneticWaveRight {
   0%   { transform: translateX(0) scale(1); }
   40%  { transform: translateX(3px) scale(1.13); background-color: var(--wave-ripple-bg); }
@@ -161,7 +343,7 @@ html[data-theme="dark"] .slider-orb {
 .slider-labels { display: flex; justify-content: space-between; padding: 0 2px; }
 .slider-label { font-size: 13px; color: var(--text-light); transition: color 0.25s ease; }
 
-/* ===== CTA BUTTON (Home only) ===== */
+/* ===== CTA NAVIGATION ROW (Home only) ===== */
 .cta-container {
   position: absolute; bottom: 92px; left: var(--side-pad); right: var(--side-pad); z-index: 25;
   transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
@@ -171,20 +353,82 @@ html[data-theme="dark"] .slider-orb {
   opacity: 0;
   pointer-events: none;
 }
+
+.cta-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cta-prev-btn {
+  flex-shrink: 0;
+  height: 54px;
+  padding: 0 18px 0 14px;
+  border-radius: 100px;
+  border: 1.2px solid var(--chip-border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+.cta-prev-btn.hidden {
+  display: none;
+}
+.cta-prev-btn:active {
+  transform: scale(0.96);
+}
+.cta-prev-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-theme="dark"] .cta-prev-btn {
+  background: #202023;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F2F2F5;
+}
+
 .cta-button {
-  width: 100%; padding: 17px 0; border-radius: 100px; border: none;
-  font-family: 'Pretendard', sans-serif; font-size: 16px; font-weight: 600; color: #FFF;
+  flex: 1;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 100px;
+  border: none;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFF;
   background: var(--accent);
-  cursor: pointer; transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 6px 20px rgba(30, 58, 47, 0.26), 0 1px 3px rgba(0,0,0,0.08);
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  position: relative; overflow: hidden; user-select: none; touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
 }
 .cta-button:active { transform: scale(0.98); background: var(--accent-secondary); }
-.cta-button svg { width: 18px; height: 18px; stroke: #FFF; fill: none; stroke-width: 2; flex-shrink: 0; }
+.cta-button svg { width: 18px; height: 18px; stroke: #FFF; fill: none; stroke-width: 2; flex-shrink: 0; stroke-linecap: round; stroke-linejoin: round; }
 .cta-count {
-  background: rgba(201, 168, 108, 0.24); padding: 3px 12px; border-radius: 100px;
-  font-size: 14px; font-weight: 600; color: #F7ECDA;
+  background: rgba(201, 168, 108, 0.24); padding: 3px 11px; border-radius: 100px;
+  font-size: 13.5px; font-weight: 600; color: #F7ECDA;
   border: 0.5px solid rgba(201, 168, 108, 0.45);
 }
 html[data-theme="dark"] .cta-button {
