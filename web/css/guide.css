@@ -458,11 +458,14 @@ html[data-theme="dark"] .guide-search-bar:focus-within {
 }
 
 /* Symmetric 2-Column Utility Entry Grid (Dictionary + Food Pairings) */
+.guide-ref-label {
+  margin-top: 26px;
+}
 .guide-quick-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-bottom: 24px;
+  margin-bottom: 10px;
 }
 .guide-quick-card {
   text-align: left;

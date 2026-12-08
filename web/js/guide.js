@@ -565,11 +565,11 @@ function renderGuideView(opts) {
     });
   };
 
-  // ===== LEVEL 1: ARCHIVE SEARCH + DICTIONARY + PAIRINGS + 4 CATEGORIES =====
+  // ===== LEVEL 1: ARCHIVE SEARCH + 4 CATEGORIES (TOP) + DICTIONARY & PAIRINGS (BOTTOM) =====
   if (guideState.level === 1) {
     container.innerHTML = `
       <div class="guide-hero-title">${tl('위스키 아카이브', 'Whisky Archive', 'ウイスキーアーカイブ')}</div>
-      <div class="guide-hero-sub">${tl('용어 사전과 페어링부터 증류소별 라인업, AI 소믈리에 질문까지 한곳에서 찾아보세요.', 'Explore whisky styles, tasting terms, food pairings, and ask our AI sommelier anything.', '用語辞典やペアリングから蒸留所別ラインナップ、AIソムリエへの質問までこれひとつで。')}</div>
+      <div class="guide-hero-sub">${tl('위스키 4대 종류와 증류소별 라인업부터 용어 사전, 안주 페어링, AI 소믈리에까지 한곳에서 찾아보세요.', 'Explore the 4 core whisky styles, distilleries, glossary, food pairings, and AI sommelier in one place.', 'ウイスキー4大スタイルや蒸留所別ラインナップから用語辞典、ペアリング、AIソムリエまでこれひとつで。')}</div>
 
       <div class="guide-search-bar">
         <svg class="guide-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -582,30 +582,6 @@ function renderGuideView(opts) {
       <div id="guideSearchResults" style="display:none;"></div>
 
       <div id="guideMainSections">
-        <div class="guide-quick-grid">
-          <button type="button" class="guide-quick-card" id="openFullDictBtn">
-            <div class="guide-quick-top">
-              <span class="guide-quick-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              </span>
-              <span class="guide-quick-count">${tl(GUIDE_GLOSSARY.length + '개', GUIDE_GLOSSARY.length + ' terms', GUIDE_GLOSSARY.length + '語')}</span>
-            </div>
-            <div class="guide-quick-title">${tl('용어 사전', 'Glossary', '用語辞典')}</div>
-            <div class="guide-quick-sub">${tl('바 · 캐스크 · 심화', 'Bar · Cask · Deep Dive', 'バー・樽・マニア向け')}</div>
-          </button>
-
-          <button type="button" class="guide-quick-card" id="openFullPairingsBtn">
-            <div class="guide-quick-top">
-              <span class="guide-quick-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="M17 2H7l1.2 7.2A4 4 0 0 0 12 12.5a4 4 0 0 0 3.8-3.3L17 2z"/></svg>
-              </span>
-              <span class="guide-quick-count">${tl(GUIDE_PAIRINGS.length + '종', GUIDE_PAIRINGS.length + ' styles', GUIDE_PAIRINGS.length + '種')}</span>
-            </div>
-            <div class="guide-quick-title">${tl('안주 페어링', 'Food Pairings', 'ペアリング')}</div>
-            <div class="guide-quick-sub">${tl('스타일별 추천 조합', 'Curated bites by style', 'スタイル別おすすめ')}</div>
-          </button>
-        </div>
-
         <div class="guide-sec-label">
           <span>${tl('위스키 4대 종류', '4 Core Whisky Styles', 'ウイスキー4大スタイル')}</span>
           <span class="guide-sec-count">${tl('총 ' + WHISKIES.length + '종 수록', WHISKIES.length + ' bottles', '全' + WHISKIES.length + '種収録')}</span>
@@ -645,6 +621,33 @@ function renderGuideView(opts) {
               </div>
             `;
           }).join('')}
+        </div>
+
+        <div class="guide-sec-label guide-ref-label">
+          <span>${tl('함께 보면 좋은 가이드', 'Quick References', 'お役立ちガイド')}</span>
+        </div>
+        <div class="guide-quick-grid">
+          <button type="button" class="guide-quick-card" id="openFullDictBtn">
+            <div class="guide-quick-top">
+              <span class="guide-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="guide-quick-count">${tl(GUIDE_GLOSSARY.length + '개', GUIDE_GLOSSARY.length + ' terms', GUIDE_GLOSSARY.length + '語')}</span>
+            </div>
+            <div class="guide-quick-title">${tl('용어 사전', 'Glossary', '用語辞典')}</div>
+            <div class="guide-quick-sub">${tl('바 · 캐스크 · 심화', 'Bar · Cask · Deep Dive', 'バー・樽・マニア向け')}</div>
+          </button>
+
+          <button type="button" class="guide-quick-card" id="openFullPairingsBtn">
+            <div class="guide-quick-top">
+              <span class="guide-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="M17 2H7l1.2 7.2A4 4 0 0 0 12 12.5a4 4 0 0 0 3.8-3.3L17 2z"/></svg>
+              </span>
+              <span class="guide-quick-count">${tl(GUIDE_PAIRINGS.length + '종', GUIDE_PAIRINGS.length + ' styles', GUIDE_PAIRINGS.length + '種')}</span>
+            </div>
+            <div class="guide-quick-title">${tl('안주 페어링', 'Food Pairings', 'ペアリング')}</div>
+            <div class="guide-quick-sub">${tl('스타일별 추천 조합', 'Curated bites by style', 'スタイル別おすすめ')}</div>
+          </button>
         </div>
       </div>
     `;
