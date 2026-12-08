@@ -249,6 +249,11 @@ function goToQuizStep(nextStep, instant) {
     positionOrb(track, pos, true);
   }
 
+  // Quietly warm up top matched bar photos when reaching the final step so Results load instantly!
+  if (target === HOME_QUIZ_TOTAL - 1 && typeof prefetchBarPhotos === 'function') {
+    prefetchBarPhotos(getFilteredBars(false), 8);
+  }
+
   clearTimeout(window.__quizStepCleanup);
   window.__quizStepCleanup = setTimeout(() => {
     steps.forEach((el, idx) => {
@@ -451,6 +456,10 @@ let isLoadingResults = false;
 function startSearchTransition() {
   if (isLoadingResults) return;
   isLoadingResults = true;
+  // Prefetch & preload top 8 real Google bar photos IN PARALLEL during the 1.15s loading animation!
+  if (typeof prefetchBarPhotos === 'function') {
+    prefetchBarPhotos(getFilteredBars(false), 8);
+  }
   const overlay = document.getElementById('loadingOverlay');
   const pctEl = document.getElementById('loadingPercent');
   pctEl.textContent = '0%';
@@ -508,6 +517,12 @@ document.querySelectorAll('#quizProgressSegs .quiz-seg').forEach(seg => {
 });
 setHomeMode(homeMode, 0);
 window.addEventListener('resize', () => positionAllOrbs(true));
+// Warm top matched bar photos gently on startup if already in summary mode so opening Results is instantaneous
+setTimeout(() => {
+  if (typeof prefetchBarPhotos === 'function') {
+    prefetchBarPhotos(getFilteredBars(false), 6);
+  }
+}, 500);
 document.getElementById('backBtn').addEventListener('click', () => {
   const authEl = document.getElementById('authScreen');
   if (authEl && authEl.classList.contains('open') && typeof closeAuthScreen === 'function') {

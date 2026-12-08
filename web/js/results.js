@@ -580,9 +580,8 @@ function getFallbackBarPhoto(bar) {
   return BAR_PHOTO_POOL[safeIdx % BAR_PHOTO_POOL.length];
 }
 
-// ===== LIVE GOOGLE PLACES REAL BAR PHOTOS (VIA SUPABASE EDGE FUNCTION get-bar-photo) =====
-const BAR_PHOTO_CACHE_KEY = 'speakeasy-bar-real-photos-v1';
-const BAR_PHOTO_TTL_MS = 12 * 60 * 60 * 1000; // 12h client cache
+const BAR_PHOTO_CACHE_KEY = 'speakeasy-bar-real-photos-v2';
+const BAR_PHOTO_TTL_MS = 24 * 60 * 60 * 1000; // 24h client cache
 let barRealPhotoCache = {};
 try {
   const parsed = JSON.parse(safeGetStorage(BAR_PHOTO_CACHE_KEY) || '{}');
@@ -597,14 +596,20 @@ function saveBarPhotoCache() {
   clearTimeout(barPhotoPersistTimer);
   barPhotoPersistTimer = setTimeout(() => {
     safeSetStorage(BAR_PHOTO_CACHE_KEY, JSON.stringify(barRealPhotoCache));
-  }, 400);
+  }, 300);
+}
+
+// Returns: string URL if found, '' if confirmed no photo, or null if not yet fetched
+function getCachedRealBarPhotoState(barId) {
+  const entry = barRealPhotoCache[barId];
+  if (!entry) return null;
+  if (entry.exp && Date.now() > entry.exp) return null;
+  return typeof entry.url === 'string' ? entry.url : null;
 }
 
 function getCachedRealBarPhoto(barId) {
-  const entry = barRealPhotoCache[barId];
-  if (!entry || !entry.url) return null;
-  if (entry.exp && Date.now() > entry.exp) return null;
-  return entry.url;
+  const st = getCachedRealBarPhotoState(barId);
+  return st ? st : null;
 }
 
 function getBarPhoto(bar) {
@@ -615,27 +620,54 @@ function getBarPhoto(bar) {
   return getFallbackBarPhoto(bar);
 }
 
+function isBarPhotoReady(bar) {
+  if (!bar) return true;
+  if (bar.image || barPhotoEndpointDisabled) return true;
+  if (typeof hasLiveSupabase !== 'function' || !hasLiveSupabase()) return true;
+  return getCachedRealBarPhotoState(bar.id) !== null;
+}
+
+function preloadImageUrl(url) {
+  return new Promise(resolve => {
+    if (!url) { resolve(false); return; }
+    const im = new Image();
+    im.onload = () => resolve(true);
+    im.onerror = () => resolve(false);
+    im.src = url;
+  });
+}
+
 function applyBarPhotoToDom(barId, url) {
-  if (!barId || !url) return;
+  if (!barId) return;
+  const b = BARS.find(x => x.id === barId);
+  const finalSrc = url || getFallbackBarPhoto(b);
   document.querySelectorAll(`img[data-bar-photo-id="${barId}"]`).forEach(img => {
-    if (img.src !== url) {
+    const finish = () => {
+      img.classList.remove('photo-pending');
+      img.classList.add('photo-loaded');
+    };
+    if (url && img.src !== finalSrc) {
       img.onerror = () => {
-        // If a signed Google photo URI expires, clear cache entry and fall back gracefully
         delete barRealPhotoCache[barId];
         saveBarPhotoCache();
-        const b = BARS.find(x => x.id === barId);
         img.onerror = null;
         img.src = getFallbackBarPhoto(b);
+        finish();
       };
-      img.src = url;
+      img.onload = finish;
+      img.src = finalSrc;
+      if (img.complete && img.naturalWidth > 0) finish();
+    } else {
+      if (img.src !== finalSrc) img.src = finalSrc;
+      finish();
     }
   });
 }
 
 async function fetchRealBarPhoto(bar) {
   if (!bar || bar.image || barPhotoEndpointDisabled) return null;
-  const cached = getCachedRealBarPhoto(bar.id);
-  if (cached) return cached;
+  const cachedState = getCachedRealBarPhotoState(bar.id);
+  if (cachedState !== null) return cachedState || null;
   if (barPhotoInflight.has(bar.id)) return barPhotoInflight.get(bar.id);
   if (typeof hasLiveSupabase !== 'function' || !hasLiveSupabase()) return null;
 
@@ -656,24 +688,33 @@ async function fetchRealBarPhoto(bar) {
           query,
           lat: bar.lat,
           lng: bar.lng,
-          maxWidth: 800
+          maxWidth: 640
         })
       });
       if (res.status === 404 || res.status === 403 || res.status === 500) {
-        // Function not deployed yet or Places API key not enabled yet — stop spamming requests this session
         barPhotoEndpointDisabled = true;
+        document.querySelectorAll('img.photo-pending[data-bar-photo-id]').forEach(img => {
+          img.classList.remove('photo-pending');
+          img.classList.add('photo-loaded');
+        });
         return null;
       }
-      if (!res.ok) return null;
-      const data = await res.json().catch(() => ({}));
-      if (data && data.photoUrl) {
-        barRealPhotoCache[bar.id] = { url: data.photoUrl, exp: Date.now() + BAR_PHOTO_TTL_MS };
-        saveBarPhotoCache();
-        applyBarPhotoToDom(bar.id, data.photoUrl);
-        return data.photoUrl;
+      if (!res.ok) {
+        applyBarPhotoToDom(bar.id, '');
+        return null;
       }
-      return null;
+      const data = await res.json().catch(() => ({}));
+      const url = (data && data.photoUrl) ? data.photoUrl : '';
+      if (url) {
+        // Preload actual image bytes into browser memory before swapping DOM -> instant zero-flicker reveal!
+        await preloadImageUrl(url);
+      }
+      barRealPhotoCache[bar.id] = { url, exp: Date.now() + BAR_PHOTO_TTL_MS };
+      saveBarPhotoCache();
+      applyBarPhotoToDom(bar.id, url);
+      return url || null;
     } catch (e) {
+      applyBarPhotoToDom(bar.id, '');
       return null;
     } finally {
       barPhotoInflight.delete(bar.id);
@@ -686,7 +727,7 @@ async function fetchRealBarPhoto(bar) {
 
 const barPhotoQueue = [];
 let barPhotoActiveCount = 0;
-const BAR_PHOTO_MAX_CONCURRENT = 3;
+const BAR_PHOTO_MAX_CONCURRENT = 8;
 
 function drainBarPhotoQueue() {
   if (barPhotoEndpointDisabled) {
@@ -695,7 +736,7 @@ function drainBarPhotoQueue() {
   }
   while (barPhotoActiveCount < BAR_PHOTO_MAX_CONCURRENT && barPhotoQueue.length > 0) {
     const barId = barPhotoQueue.shift();
-    if (!barId || getCachedRealBarPhoto(barId) || barPhotoInflight.has(barId)) continue;
+    if (!barId || getCachedRealBarPhotoState(barId) !== null || barPhotoInflight.has(barId)) continue;
     const bar = BARS.find(b => b.id === barId);
     if (!bar) continue;
     barPhotoActiveCount++;
@@ -707,21 +748,49 @@ function drainBarPhotoQueue() {
 }
 
 function enqueueBarPhotoHydration(barId, priority) {
-  if (!barId || barPhotoEndpointDisabled || getCachedRealBarPhoto(barId) || barPhotoInflight.has(barId)) return;
+  if (!barId || barPhotoEndpointDisabled || getCachedRealBarPhotoState(barId) !== null || barPhotoInflight.has(barId)) return;
   if (barPhotoQueue.includes(barId)) return;
   if (priority) barPhotoQueue.unshift(barId);
   else barPhotoQueue.push(barId);
   drainBarPhotoQueue();
 }
 
+// Prefetch top matching bars in parallel (called during quiz loading screen & step 5 so Results appear instant!)
+function prefetchBarPhotos(bars, limit) {
+  if (!Array.isArray(bars) || barPhotoEndpointDisabled) return;
+  const maxN = typeof limit === 'number' ? limit : 8;
+  const slice = bars.slice(0, maxN);
+  // Reverse so bar #1 ends up at the very front of the priority queue
+  for (let i = slice.length - 1; i >= 0; i--) {
+    const b = slice[i];
+    if (b && b.id) enqueueBarPhotoHydration(b.id, true);
+  }
+}
+
 let barPhotoObserver = null;
 function hydrateRealBarPhotos(containerEl, immediate) {
   if (!containerEl || barPhotoEndpointDisabled) return;
-  const imgs = containerEl.querySelectorAll('img[data-bar-photo-id]');
+  const imgs = Array.from(containerEl.querySelectorAll('img[data-bar-photo-id]'));
   if (!imgs.length) return;
 
-  if (immediate || typeof IntersectionObserver === 'undefined') {
-    imgs.forEach(img => enqueueBarPhotoHydration(img.dataset.barPhotoId, true));
+  // Always hydrate first 6 visible cards IMMEDIATELY in parallel without waiting for IntersectionObserver
+  const immediateCount = immediate ? imgs.length : 6;
+  imgs.slice(0, immediateCount).forEach(img => {
+    const id = img.dataset.barPhotoId;
+    if (!id) return;
+    if (getCachedRealBarPhotoState(id) !== null) {
+      img.classList.remove('photo-pending');
+      img.classList.add('photo-loaded');
+    } else {
+      enqueueBarPhotoHydration(id, true);
+    }
+  });
+
+  const rest = imgs.slice(immediateCount);
+  if (!rest.length) return;
+
+  if (typeof IntersectionObserver === 'undefined') {
+    rest.forEach(img => enqueueBarPhotoHydration(img.dataset.barPhotoId, false));
     return;
   }
 
@@ -735,12 +804,12 @@ function hydrateRealBarPhotos(containerEl, immediate) {
           enqueueBarPhotoHydration(img.dataset.barPhotoId, false);
         }
       });
-    }, { rootMargin: '180px 0px' });
+    }, { rootMargin: '520px 0px' });
   }
 
-  imgs.forEach(img => {
+  rest.forEach(img => {
     const id = img.dataset.barPhotoId;
-    if (!id || getCachedRealBarPhoto(id)) return;
+    if (!id || getCachedRealBarPhotoState(id) !== null) return;
     barPhotoObserver.observe(img);
   });
 }
@@ -752,17 +821,19 @@ function renderBarCards(containerEl, bars, emptyMsg) {
     return;
   }
 
-  containerEl.innerHTML = bars.map(bar => {
+  containerEl.innerHTML = bars.map((bar, idx) => {
     const isLiked = state.likes.has(bar.id);
     const distText = formatDistanceText(getBarDistanceKm(bar));
     const ratingStat = barRatingStatsMap[bar.id];
     const ratingBadge = ratingStat ? ' · ★ ' + ratingStat.avg + ' (' + ratingStat.count + ')' : '';
     const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
     const photoSrc = getBarPhoto(bar);
+    const pendingCls = isBarPhotoReady(bar) ? 'photo-loaded' : 'photo-pending';
+    const loadAttr = idx < 6 ? 'eager' : 'lazy';
     return `
       <div class="bar-card" data-bar-id="${bar.id}">
         <div class="bar-card-visual has-photo" data-open-detail="${bar.id}">
-          <img class="bar-card-photo" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <img class="bar-card-photo ${pendingCls}" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="${loadAttr}" decoding="async" />
           <div class="bar-card-scrim" aria-hidden="true"></div>
           <div class="visual-top">
             <span class="match-badge">${tl('취향 ' + bar.match + '% 일치', bar.match + '% Match', 'マッチ度 ' + bar.match + '%')}${distText ? ' · ' + distText : ''}${ratingBadge}</span>
