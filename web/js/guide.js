@@ -16,6 +16,57 @@ function escapeGuideHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function renderGuideCategoryIconSVG(catId) {
+  switch (catId) {
+    case '싱글몰트':
+      // Barley stalk (보리 아이콘)
+      return `<svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 42V13.5"/>
+        <path d="M24 6.5c2.2 2.1 2.2 5.2 0 7.3-2.2-2.1-2.2-5.2 0-7.3z"/>
+        <path d="M24 19c-4.5-.3-7.4-3-7.6-6.8 3.8.2 6.8 2.8 7.6 6.8z"/>
+        <path d="M24 19c4.5-.3 7.4-3 7.6-6.8-3.8.2-6.8 2.8-7.6 6.8z"/>
+        <path d="M24 26.5c-4.8-.3-7.8-3.2-8-7.2 4 .2 7.1 3 8 7.2z"/>
+        <path d="M24 26.5c4.8-.3 7.8-3.2 8-7.2-4 .2-7.1 3-8 7.2z"/>
+        <path d="M24 34c-4.5-.3-7.4-3-7.6-6.8 3.8.2 6.8 2.8 7.6 6.8z"/>
+        <path d="M24 34c4.5-.3 7.4-3 7.6-6.8-3.8.2-6.8 2.8-7.6 6.8z"/>
+        <path d="M21 8.5L18.5 5M27 8.5L29.5 5"/>
+      </svg>`;
+    case '버번':
+      // Oak barrel + corn cob (오크통 + 옥수수 아이콘)
+      return `<svg viewBox="0 0 48 48" aria-hidden="true">
+        <ellipse cx="15.5" cy="14" rx="7" ry="2.4"/>
+        <path d="M8.5 14c-2.8 6.8-2.8 15.2 0 22a7 2.4 0 0 0 14 0c2.8-6.8 2.8-15.2 0-22"/>
+        <path d="M6.8 21.2a9 2.3 0 0 0 17.4 0"/>
+        <path d="M6.8 29a9 2.3 0 0 0 17.4 0"/>
+        <circle cx="15.5" cy="25.1" r="1.4"/>
+        <path d="M31.5 27.5V17a4.5 4.5 0 0 1 9 0v10.5"/>
+        <path d="M36 12.6V29M31.8 18.2h8.4M31.8 23h8.4"/>
+        <path d="M31.2 25.2c-2.6 3.2-2.2 9.4 4.8 13.8 7-4.4 7.4-10.6 4.8-13.8"/>
+        <path d="M31.6 28.4c2.1 2.2 3.5 5.4 4.4 10.4M40.4 28.4c-2.1 2.2-3.5 5.4-4.4 10.4"/>
+      </svg>`;
+    case '피트':
+      // Peat flame & rising smoke (피트 불꽃과 연기 아이콘)
+      return `<svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 18c0 0 7.8 6.4 7.8 13a7.8 7.8 0 0 1-15.6 0c0-3.4 2.1-6.2 3.5-7.8 0 2.5 1.5 3.6 1.5 3.6 0-3.4 2.8-8.8 2.8-8.8z"/>
+        <path d="M24 29.2s2.8 2.3 2.8 4.6a2.8 2.8 0 0 1-5.6 0c0-2.3 2.8-4.6 2.8-4.6z"/>
+        <path d="M17.5 15c-1.4-2.5 1.4-4.4 0-7.2"/>
+        <path d="M24.2 13.8c-1.4-2.5 1.4-4.4 0-7.2"/>
+        <path d="M30.8 15.8c-1.2-2.2 1.2-3.9 0-6.4"/>
+        <path d="M12.5 41.5h23"/>
+      </svg>`;
+    case '블렌디드':
+    default:
+      // Two drops blending harmoniously into a rocks glass (블렌딩 조화 아이콘)
+      return `<svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M18.5 7.5S15 12 15 14.4a3.5 3.5 0 0 0 7 0c0-2.4-3.5-6.9-3.5-6.9z"/>
+        <path d="M29.8 10s-3 3.9-3 5.9a3 3 0 0 0 6 0c0-2-3-5.9-3-5.9z"/>
+        <path d="M12.5 23.5h23L33.2 39a2.5 2.5 0 0 1-2.5 2.2H17.3A2.5 2.5 0 0 1 14.8 39l-2.3-15.5z"/>
+        <path d="M13.9 31.5q5.1-2.2 10.1 0t10.1 0"/>
+        <rect x="20.2" y="33.5" width="6.2" height="5" rx="1.1" transform="rotate(-8 23.3 36)"/>
+      </svg>`;
+  }
+}
+
 function getGuideWhiskiesByCategory(catId) {
   return WHISKIES.filter(w => w.category === catId);
 }
@@ -596,14 +647,18 @@ function renderGuideView(opts) {
             return `
               <div class="guide-cat-card" data-guide-cat="${cat.id}">
                 <div class="guide-cat-top">
-                  <img class="guide-cat-art" src="${cat.image}" alt="${tCat(cat.id)}" />
-                  <div class="guide-cat-top-row">
-                    <span class="guide-cat-badge">${catBadge}</span>
-                    <span class="guide-cat-count">${tl(count + '종 수록', count + ' bottles', count + '種')}</span>
+                  <div class="guide-cat-top-left">
+                    <div class="guide-cat-top-row">
+                      <span class="guide-cat-badge">${catBadge}</span>
+                      <span class="guide-cat-count">${tl(count + '종 수록', count + ' bottles', count + '種')}</span>
+                    </div>
+                    <div class="guide-cat-heading">
+                      <span class="guide-cat-name">${tCat(cat.id)}</span>
+                      ${state.lang !== 'en' ? `<span class="guide-cat-en">${cat.en}</span>` : ''}
+                    </div>
                   </div>
-                  <div class="guide-cat-heading">
-                    <span class="guide-cat-name">${tCat(cat.id)}</span>
-                    ${state.lang !== 'en' ? `<span class="guide-cat-en">${cat.en}</span>` : ''}
+                  <div class="guide-cat-icon-box" aria-hidden="true">
+                    ${renderGuideCategoryIconSVG(cat.id)}
                   </div>
                 </div>
                 <div class="guide-cat-body">
@@ -716,11 +771,15 @@ function renderGuideView(opts) {
       </div>
 
       <div class="guide-concept-card">
-        <div class="guide-concept-photo-wrap">
-          <img class="guide-concept-art" src="${cat.image}" alt="${tCat(cat.id)}" />
+        <div class="guide-concept-hero">
+          <div class="guide-concept-icon-box" aria-hidden="true">
+            ${renderGuideCategoryIconSVG(cat.id)}
+          </div>
+          <div class="guide-concept-hero-meta">
+            <span class="guide-concept-eyebrow">${cat.en} · ${catBadge}</span>
+            <div class="guide-concept-title">${catWhatTitle}</div>
+          </div>
         </div>
-        <span class="guide-concept-eyebrow">${cat.en} · ${catBadge}</span>
-        <div class="guide-concept-title">${catWhatTitle}</div>
         <div class="guide-concept-body">${catWhatBody}</div>
         <div class="guide-facts-list">
           ${catFacts.map(f => `
