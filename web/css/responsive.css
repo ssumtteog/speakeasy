@@ -212,10 +212,6 @@ html[data-theme="dark"] .guide-search-bar:focus-within {
   color: var(--text) !important;
 }
 
-.guide-cat-top,
-.guide-concept-photo-wrap {
-  background-color: #18181A !important;
-}
 .guide-quick-icon {
   background: var(--surface) !important;
   border-color: var(--card-border) !important;
@@ -225,7 +221,6 @@ html[data-theme="dark"] .guide-search-bar:focus-within {
 .guide-ai-badge,
 .guide-ai-spark,
 .guide-tip-label,
-.guide-concept-eyebrow,
 .my-stat-num span,
 .my-taste-strip-edit,
 .my-sheet-head-btn,
