@@ -619,6 +619,106 @@ html[data-theme="dark"] .guide-dict-tab.active {
 .guide-search-list {
   display: flex; flex-direction: column; gap: 9px;
 }
+.guide-sheet-hint {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.48;
+  margin-bottom: 14px;
+}
+.guide-sheet-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  padding: 2px 0 12px 0;
+  color: var(--text-light);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.16s ease, opacity 0.16s ease;
+}
+.guide-sheet-back:active {
+  opacity: 0.65;
+}
+.guide-sheet-back svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-index-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  overflow: hidden;
+}
+.guide-index-row {
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 16px;
+  border: none;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease;
+}
+.guide-index-row:last-child {
+  border-bottom: none;
+}
+.guide-index-row:active {
+  background: var(--accent-soft);
+}
+.guide-index-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+  flex: 1;
+  min-width: 0;
+}
+.guide-index-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.guide-index-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: var(--muted);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-detail-card {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+}
+.guide-detail-body {
+  font-size: 14.5px;
+  color: var(--text);
+  line-height: 1.72;
+  word-break: keep-all;
+}
 .guide-dict-item,
 .guide-search-item {
   width: 100%; text-align: left; font-family: inherit;

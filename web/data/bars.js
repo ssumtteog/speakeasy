@@ -539,3 +539,401 @@ const DOT_SIZES = [
   { outer: 38, inner: 28 },
   { outer: 46, inner: 34 }
 ];
+
+// ===== FULL EN / JA LOCALIZATION FOR ALL 69 VERIFIED BARS & FEATURED WHISKIES =====
+const BAR_WHISKEY_I18N = {
+  '글렌드로낙 15y': { en: 'GlenDronach 15Y', ja: 'グレンドロナック 15年' },
+  '글렌드로낙 18y': { en: 'GlenDronach 18Y', ja: 'グレンドロナック 18年' },
+  '글렌리벳 12y': { en: 'The Glenlivet 12Y', ja: 'ザ・グレンリベット 12年' },
+  '글렌리벳 15y': { en: 'The Glenlivet 15Y', ja: 'ザ・グレンリベット 15年' },
+  '글렌모렌지 10y': { en: 'Glenmorangie 10Y', ja: 'グレンモーレンジィ 10年' },
+  '글렌모렌지 시그넷': { en: 'Glenmorangie Signet', ja: 'グレンモーレンジィ シグネット' },
+  '글렌모렌지 오리지널': { en: 'Glenmorangie Original', ja: 'グレンモーレンジィ オリジナル' },
+  '글렌알라키 12y': { en: 'GlenAllachie 12Y', ja: 'グレンアラヒー 12年' },
+  '글렌알라키 15y': { en: 'GlenAllachie 15Y', ja: 'グレンアラヒー 15年' },
+  '글렌피딕 12y': { en: 'Glenfiddich 12Y', ja: 'グレンフィディック 12年' },
+  '글렌피딕 15y': { en: 'Glenfiddich 15Y', ja: 'グレンフィディック 15年' },
+  '글렌피딕 21y': { en: 'Glenfiddich 21Y', ja: 'グレンフィディック 21年' },
+  '기원 배치': { en: 'Ki One Batch', ja: 'キウォン バッチ' },
+  '놉크릭 9y': { en: 'Knob Creek 9Y', ja: 'ノブクリーク 9年' },
+  '라가불린 16y': { en: 'Lagavulin 16Y', ja: 'ラガヴーリン 16年' },
+  '라프로익 10y': { en: 'Laphroaig 10Y', ja: 'ラフロイグ 10年' },
+  '라프로익 쿼터캐스크': { en: 'Laphroaig Quarter Cask', ja: 'ラフロイグ クォーターカスク' },
+  '맥캘란 12y': { en: 'The Macallan 12Y', ja: 'マッカラン 12年' },
+  '맥캘란 15y': { en: 'The Macallan 15Y', ja: 'マッカラン 15年' },
+  '맥캘란 18y': { en: 'The Macallan 18Y', ja: 'マッカラン 18年' },
+  '메이커스마크': { en: "Maker's Mark", ja: 'メーカーズマーク' },
+  '몽키숄더': { en: 'Monkey Shoulder', ja: 'モンキーショルダー' },
+  '발베니 12y': { en: 'The Balvenie 12Y', ja: 'バルヴェニー 12年' },
+  '발베니 14y': { en: 'The Balvenie 14Y', ja: 'バルヴェニー 14年' },
+  '발베니 21y': { en: 'The Balvenie 21Y', ja: 'バルヴェニー 21年' },
+  '버팔로 트레이스': { en: 'Buffalo Trace', ja: 'バッファロートレース' },
+  '보모어 12y': { en: 'Bowmore 12Y', ja: 'ボウモア 12年' },
+  '부쉬밀': { en: 'Bushmills', ja: 'ブッシュミルズ' },
+  '불릿 버번': { en: 'Bulleit Bourbon', ja: 'ブレットバーボン' },
+  '산토리 가쿠빈': { en: 'Suntory Kakubin', ja: 'サントリー角瓶' },
+  '스프링뱅크 10y': { en: 'Springbank 10Y', ja: 'スプリングバンク 10年' },
+  '스프링뱅크 15y': { en: 'Springbank 15Y', ja: 'スプリングバンク 15年' },
+  '아드벡 10y': { en: 'Ardbeg 10Y', ja: 'アードベッグ 10年' },
+  '아드벡 우가달': { en: 'Ardbeg Uigeadail', ja: 'アードベッグ ウーガダール' },
+  '아드벡 코리브레칸': { en: 'Ardbeg Corryvreckan', ja: 'アードベッグ コリーヴレッカン' },
+  '야마자키 12y': { en: 'Yamazaki 12Y', ja: '山崎 12年' },
+  '와일드터키 101': { en: 'Wild Turkey 101', ja: 'ワイルドターキー 101' },
+  '와일드터키 레어브리드': { en: 'Wild Turkey Rare Breed', ja: 'ワイルドターキー レアブリード' },
+  '우드포드 리저브': { en: 'Woodford Reserve', ja: 'ウッドフォードリザーブ' },
+  '제임슨': { en: 'Jameson', ja: 'ジェムソン' },
+  '조니워커 블랙': { en: 'Johnnie Walker Black', ja: 'ジョニーウォーカー ブラック' },
+  '조니워커 블루': { en: 'Johnnie Walker Blue', ja: 'ジョニーウォーカー ブルー' },
+  '카발란 솔리스트': { en: 'Kavalan Solist', ja: 'カバラン ソリスト' },
+  '탈리스커 10y': { en: 'Talisker 10Y', ja: 'タリスカー 10年' },
+  '히비키 하모니': { en: 'Hibiki Harmony', ja: '響 ジャパニーズハーモニー' }
+};
+
+// Format per bar id: { en: [name, region, subloc, station, desc], ja: [name, region, subloc, station, desc] }
+const BAR_I18N = {
+  'alice': {
+    en: ['Alice Cheongdam', 'Cheongdam · Sinsa', 'Cheongdam-dong, Gangnam, Seoul', 'Apgujeong Rodeo Stn', 'A classic speakeasy hidden beneath a flower shop, celebrated for inventive cocktails and a deep single malt selection.'],
+    ja: ['アリス清潭', '清潭・新沙', 'ソウル江南区清潭洞', '狎鴎亭ロデオ駅', '花屋の地下の隠し扉の先にあるクラシックなスピークイージー。繊細なカクテルと豊富なシングルモルトが魅力です。']
+  },
+  'lechamber': {
+    en: ['Le Chamber', 'Cheongdam · Sinsa', 'Cheongdam-dong, Gangnam, Seoul', 'Apgujeong Rodeo Stn', 'Iconic speakeasy entered through a hidden bookshelf. Unwind to soft jazz with rare vintage bottles and peated drams.'],
+    ja: ['ル・チャンバー', '清潭・新沙', 'ソウル江南区清潭洞', '狎鴎亭ロデオ駅', '本棚を押して入る韓国屈指のスピークイージー。静かなジャズとともに希少なオールドボトルやピートモルトを楽しめます。']
+  },
+  'zest-seoul': {
+    en: ['Zest', 'Cheongdam · Sinsa', 'Cheongdam-dong, Gangnam, Seoul', 'Apgujeong Rodeo Stn', "Top-ranked on Asia's 50 Best Bars. A zero-waste cocktail & whisky destination showcasing Korean seasonal ingredients."],
+    ja: ['ゼスト', '清潭・新沙', 'ソウル江南区清潭洞', '狎鴎亭ロデオ駅', 'アジアベストバー上位のゼロウェイストバー。韓国の旬素材を使ったカクテルと厳選シングルモルトを堪能できます。']
+  },
+  'pineandco': {
+    en: ['Pine & Co.', 'Cheongdam · Sinsa', 'Yeoksam · Sinsa, Gangnam, Seoul', 'Hakdong Stn', 'A sleek, design-forward bar known for creative signatures and a sharp, modern whisky lineup.'],
+    ja: ['パイン＆コー', '清潭・新沙', 'ソウル江南区駅三・新沙', '鶴洞駅', '洗練されたモダンな空間で、独創的なカクテルとトレンド感のあるウイスキーラインナップを楽しめる人気バーです。']
+  },
+  'thebooze-cd': {
+    en: ['The Booze Cheongdam', 'Cheongdam · Sinsa', 'Cheongdam-dong, Gangnam, Seoul', 'Cheongdam Stn', "A pioneer of Korea's malt bar scene featuring rich wood interiors and hundreds of curated single malts."],
+    ja: ['ザ・ブーズ清潭', '清潭・新沙', 'ソウル江南区清潭洞', '清潭駅', '韓国のモルトバー文化を牽引してきた本格派。重厚なウッドカウンターと数百種のシングルモルトが圧巻です。']
+  },
+  'bar-cham': {
+    en: ['Bar Cham', 'Jongno · Euljiro', 'Tongin-dong (Seochon), Jongno, Seoul', 'Gyeongbokgung Stn', 'Warm hanok charm built around Korean oak. An intimate, welcoming sanctuary for quiet sipping and thoughtful recommendations.'],
+    ja: ['バーチャム', '鍾路・乙支路', 'ソウル鍾路区通仁洞（西村）', '景福宮駅', '韓屋の温かなオークの質感が心地よい名店。静かに一杯を味わえ、初心者にも優しく提案してくれます。']
+  },
+  'cobbler': {
+    en: ['Cobbler', 'Jongno · Euljiro', 'Naeja-dong (Seochon), Jongno, Seoul', 'Gyeongbokgung Stn', 'A menuless classic bar tucked in a Seochon hanok alley — share your mood and the bartender crafts your ideal pour.'],
+    ja: ['コブラー', '鍾路・乙支路', 'ソウル鍾路区内資洞（西村）', '景福宮駅', '西村の韓屋路地に佇むメニューのないクラシックバー。好みを伝えると最適なウイスキーやカクテルを選んでくれます。']
+  },
+  'charles-h': {
+    en: ['Charles H.', 'Jongno · Euljiro', 'Dangju-dong (Four Seasons), Jongno, Seoul', 'Gwanghwamun Stn', 'A world-renowned speakeasy behind a secret door, blending glamorous 1920s New York atmosphere with top-shelf single malts.'],
+    ja: ['チャールズH', '鍾路・乙支路', 'ソウル鍾路区唐珠洞（フォーシーズンズ）', '光化門駅', '秘密の扉の奥に広がる世界的名店。クラシックなニューヨークの雰囲気と最高級シングルモルトを体験できます。']
+  },
+  'sookhee-euljiro': {
+    en: ['Sookhee', 'Jongno · Euljiro', 'Euljiro, Jung-gu, Seoul', 'Euljiro 3-ga Stn', 'An authentic Euljiro bar weaving Korean mother-of-pearl craft into modern elegance, pouring standout cocktails and malts.'],
+    ja: ['スキ（淑熙）', '鍾路・乙支路', 'ソウル中区乙支路', '乙支路3街駅', '螺鈿や東洋画の美意識を現代的に落とし込んだ乙支路のオーセンティックバー。洗練されたモルトとカクテルが揃います。']
+  },
+  'bellboy-euljiro': {
+    en: ['Bellboy', 'Jongno · Euljiro', 'Euljiro, Jung-gu, Seoul', 'Euljiro 3-ga Stn', 'Cozy owner-bartender haven with arched wood details and a strong selection of rare independent-bottler single malts.'],
+    ja: ['ベルボーイ', '鍾路・乙支路', 'ソウル中区乙支路', '乙支路3街駅', 'アーチ型のウッド内装が落ち着くオーナーバーテンダーの店。希少なボトラーズ・シングルモルトが充実しています。']
+  },
+  'urban-whisky': {
+    en: ['Urban Whisky', 'Gangnam', 'Banpo-dong (Sinnonhyeon), Seocho, Seoul', 'Sinnonhyeon Stn', 'Calm, modern whisky & cocktail bar near Sinnonhyeon. Approachable single malts and smooth highballs welcome newcomers.'],
+    ja: ['アーバンウイスキー', '江南', 'ソウル瑞草区盤浦洞（新論峴）', '新論峴駅', '新論峴駅近くの落ち着いたモダンなバー。多彩なシングルモルトと飲みやすいハイボールで初心者も安心です。']
+  },
+  'delamano': {
+    en: ['De La Mano', 'Gangnam', 'Yeoksam-dong, Gangnam, Seoul', 'Yeoksam Stn', 'An antique, secret-room whisky & cigar lounge where bartenders guide you to rich single malts and bold bourbons.'],
+    ja: ['デ・ラ・マノ', '江南', 'ソウル江南区駅三洞', '駅三駅', '秘密の部屋のようなアンティーク調のウイスキー＆シガーバー。重厚なシングルモルトやバーボンを丁寧に勧めてくれます。']
+  },
+  'soko': {
+    en: ['Soko Bar', 'Hannam · Itaewon', 'Hannam-dong, Yongsan, Seoul', 'Hangangjin Stn', 'Refined 1920s-inspired luxury lounge delivering polished hospitality alongside deeply aged single malts.'],
+    ja: ['ソコバー', '漢南・梨泰院', 'ソウル龍山区漢南洞', '漢江鎮駅', '1920年代の気品漂うラグジュアリーラウンジ。上質なサービスとともに長期熟成シングルモルトを堪能できます。']
+  },
+  'southside': {
+    en: ['Southside Parlor', 'Hannam · Itaewon', 'Itaewon-dong, Yongsan, Seoul', 'Noksapyeong Stn', 'Lively American-style cocktail bar full of upbeat music and warmth — ideal for bourbon highballs with friends.'],
+    ja: ['サウスサイドパーラー', '漢南・梨泰院', 'ソウル龍山区梨泰院洞', '緑莎坪駅', '活気ある音楽と陽気な空気感が魅力のアメリカンスタイルバー。友人とバーボンハイボールを楽しむのに最適です。']
+  },
+  'superbarket': {
+    en: ['Super Barket', 'Hongdae · Yeonnam', 'Yeonnam-dong, Mapo, Seoul', 'Hongik Univ. Stn', 'Cozy antique-styled bar by Gyeongui Line Forest Park with friendly prices and a laid-back vibe for beginners.'],
+    ja: ['スーパーバーケット', '弘大・延南', 'ソウル麻浦区延南洞', '弘大入口駅', '京義線森の道近くの温かなアンティーク調バー。手頃な価格と気さくな雰囲気で初心者や友人との利用にぴったりです。']
+  },
+  'barsangsuri': {
+    en: ['Bar Sangsuri', 'Hongdae · Yeonnam', 'Sangsu-dong, Mapo, Seoul', 'Sangsu Stn', 'Long-beloved Sangsu single malt specialist offering attentive guidance from smoky Islay malts to old bottlings.'],
+    ja: ['バーサンスリ', '弘大・延南', 'ソウル麻浦区上水洞', '上水駅', '弘大・上水で長く愛されるシングルモルト専門店。丁寧な解説付きでアイラピートからオールドボトルまで楽しめます。']
+  },
+  'onzieme-mangwon': {
+    en: ['Onzieme', 'Hongdae · Yeonnam', 'Mangwon-dong, Mapo, Seoul', 'Mangwon Stn', 'A Moroccan rug showroom by day that transforms into an intimate whisky bar by night — great music and quiet conversation.'],
+    ja: ['オンジエム', '弘大・延南', 'ソウル麻浦区望遠洞', '望遠駅', '昼はモロッコ製ラグのショールーム、夜は感性豊かなウイスキーバーに変わる空間。心地よい音楽と静かな会話に最適です。']
+  },
+  'reveeat-hapjeong': {
+    en: ['Reve Eat', 'Hongdae · Yeonnam', 'Hapjeong-dong, Mapo, Seoul', 'Hapjeong Stn', 'A quiet alleyway French dining & whisky bar beloved for thoughtful plates paired with classic single malts.'],
+    ja: ['レヴイート', '弘大・延南', 'ソウル麻浦区合井洞', '合井駅', '合井・望遠間の静かな路地にあるフレンチダイニング＆ウイスキーバー。本格的な料理とモルトのペアリングが人気です。']
+  },
+  'escape-sinchon': {
+    en: ['Escape Sinchon', 'Hongdae · Yeonnam', 'Changcheon-dong (Sinchon), Seodaemun, Seoul', 'Sinchon Stn', 'A casual, wallet-friendly Sinchon bar pouring easygoing whiskies, crisp highballs, and classic cocktails.'],
+    ja: ['エスケープ新村', '弘大・延南', 'ソウル西大門区滄川洞（新村）', '新村駅', '新村で手頃な価格で多彩なウイスキーやハイボール、カクテルを気軽に楽しめるカジュアルバーです。']
+  },
+  'docent-seongsu': {
+    en: ['Docent Seongsu', 'Seongsu', 'Seongsu-dong, Seongdong, Seoul', 'Seongsu Stn', 'Like a gallery docent for spirits — friendly, expert storytelling makes this a top first stop for whisky beginners.'],
+    ja: ['ドーセント聖水', '聖水', 'ソウル城東区聖水洞', '聖水駅', '美術館のドーセントのように丁寧に解説してくれるバー。ウイスキー初心者の最初の一軒に特におすすめです。']
+  },
+  'moveon-seongsu': {
+    en: ['Move On Seongsu', 'Seongsu', 'Seongsu-dong, Seongdong, Seoul', 'Seongsu Stn', 'Moody lighting meets warm vinyl turntable grooves in Seongsu — a favorite hideout for dates and small groups.'],
+    ja: ['ムーブオン聖水', '聖水', 'ソウル城東区聖水洞', '聖水駅', '柔らかな照明とターンテーブルの音楽が溶け合う聖水のミュージック＆ウイスキーバー。デートにも少人数にも好評です。']
+  },
+  'lionheart-jamsil': {
+    en: ['Lionheart', 'Jamsil · Songpa', 'Songpa-dong (Seokchon Lake), Songpa, Seoul', 'Seokchon Stn', 'Manhattan-inspired whisky & steak bar behind a hidden iron door, pairing curated pours with elevated dining.'],
+    ja: ['ライオンハート', '蚕室・松坡', 'ソウル松坡区松坡洞（石村湖）', '石村駅', '隠し鉄扉の先にあるニューヨーク調のウイスキー＆ステーキバー。丁寧な提案とダイニングを一緒に楽しめます。']
+  },
+  'yahwa-jamsil': {
+    en: ['Yahwa Solo Bar Jamsil', 'Jamsil · Songpa', 'Bangi-dong, Songpa, Seoul', 'Bangi Food Alley', 'A welcoming, trendy solo-drinking bar where you can chat with the bartender over easygoing whiskies and highballs.'],
+    ja: ['ヤファ ひとり飲みバー蚕室芳荑店', '蚕室・松坡', 'ソウル松坡区芳荑洞', '芳荑グルメ通り', 'ひとりでも気兼ねなくバーテンダーと会話しながらウイスキーやハイボールを楽しめるトレンディなバーです。']
+  },
+  'seoksu-vinyl': {
+    en: ['Seoksu Vinyl Pub', 'Anyang · Seoksu', 'Seoksu-dong, Manan-gu, Anyang', 'Seoksu Stn', 'Cozy neighborhood LP vinyl pub in Seoksu — request classic jazz, pop, or rock tracks over relaxed whiskies and highballs.'],
+    ja: ['石水バイナルパブ', '安養・石水', '京畿道安養市万安区石水洞', '石水駅', '石水洞の路地にある温かなLPバイナルパブ。ジャズやロックのリクエスト曲とともに気軽にウイスキーを楽しめます。']
+  },
+  'icarus-anyang': {
+    en: ['Icarus', 'Anyang · Beomgye', 'Hogye-dong (Beomgye), Dongan-gu, Anyang', 'Beomgye Stn', 'Classic bar led by a 22-year veteran owner-bartender with 400+ single malts and 4,000 vinyl LPs.'],
+    ja: ['イカロス', '安養・凡渓', '京畿道安養市東安区虎渓洞（凡渓）', '凡渓駅', '歴22年のオーナーバーテンダーが営む名店。約400種のシングルモルトと4,000枚のLPサウンドが圧巻です。']
+  },
+  'luhan-anyang': {
+    en: ['Luhan', 'Anyang · Indeogwon', 'Gwanyang-dong (Indeogwon), Dongan-gu, Anyang', 'Indeogwon Stn', 'A calm, intimate alleyway cocktail & whisky bar in Indeogwon — ideal for solo pours or quiet conversation.'],
+    ja: ['ルハン', '安養・仁徳院', '京畿道安養市東安区冠陽洞（仁徳院）', '仁徳院駅', '仁徳院の路地に佇む落ち着いたカクテル＆ウイスキーバー。ひとり飲みや静かな語らいにぴったりです。']
+  },
+  'kevinscabin-anyang': {
+    en: ["Kevin's Cabin", 'Anyang · Pyeongchon', 'Pyeongchon-dong, Dongan-gu, Anyang', 'Pyeongchon Stn', "A beloved hideout for Pyeongchon's single malt enthusiasts, known for knowledgeable guidance and diverse malts."],
+    ja: ['ケビンズキャビン', '安養・坪村', '京畿道安養市東安区坪村洞', '坪村駅', '坪村のウイスキー好きに愛される本格シングルモルトバー。専門的な解説とともに多彩なモルトを味わえます。']
+  },
+  'daedalus-anyang': {
+    en: ['Daedalus', 'Anyang · Beomgye', 'Hogye-dong (Beomgye), Dongan-gu, Anyang', 'Beomgye Stn', 'Polished, serene Beomgye favorite serving crisp classic cocktails and well-curated single malts.'],
+    ja: ['ダイダロス', '安養・凡渓', '京畿道安養市東安区虎渓洞（凡渓）', '凡渓駅', '端正で落ち着いた空間で、クラシックカクテルとシングルモルトをゆったり味わえる凡渓の人気バーです。']
+  },
+  'melang-anyang': {
+    en: ['Melang Melang Beomgye', 'Anyang · Beomgye', 'Hogye-dong (Beomgye), Dongan-gu, Anyang', 'Beomgye Stn', 'Dimly lit, atmospheric bar popular for dates and solo drinks with approachable prices on whiskies and highballs.'],
+    ja: ['メランメラン凡渓店', '安養・凡渓', '京畿道安養市東安区虎渓洞（凡渓）', '凡渓駅', '落ち着いた照明とムードがデートやひとり飲みに人気。手頃な価格でウイスキーやハイボールを楽しめます。']
+  },
+  'it-pangyo': {
+    en: ['IT Pangyo', 'Bundang · Pangyo', 'Baekhyeon-dong, Bundang-gu, Seongnam', 'Pangyo Stn', 'Refined speakeasy near Pangyo Alpharium offering high-craft signature cocktails and a sleek single malt collection.'],
+    ja: ['イット板橋', '盆唐・板橋', '京畿道城南市盆唐区柏峴洞', '板橋駅', '板橋アルファリウム近くの洗練されたスピークイージー。完成度の高いカクテルとシングルモルトを楽しめます。']
+  },
+  'islay-barley': {
+    en: ['Islay Barley', 'Bundang · Pangyo', 'Gumi-dong (Migeum), Bundang-gu, Seongnam', 'Migeum Stn', 'Malt specialist tailoring picks to your taste and budget, with half-dram pours ideal for tasting flights.'],
+    ja: ['アイラバーリー', '盆唐・板橋', '京畿道城南市盆唐区九美洞（美金）', '美金駅', '好みと予算に合わせて提案してくれるモルト専門店。ハーフグラス注文が可能で飲み比べに最適です。']
+  },
+  'chanchan-sunae': {
+    en: ['Chanchan', 'Bundang · Pangyo', 'Sunae-dong, Bundang-gu, Seongnam', 'Sunae Stn', 'Warm, timber-lined European-style Irish pub & bar perfect for casual single malts and crisp highballs.'],
+    ja: ['チャンチャン', '盆唐・板橋', '京畿道城南市盆唐区藪内洞', '藪内駅', 'ヨーロッパの路地裏パブのような温かなウッド調のアイリッシュパブ。気軽にシングルモルトやハイボールが楽しめます。']
+  },
+  'detail-suwon': {
+    en: ['Detail Bar', 'Suwon', 'Jangan-dong (Haenggung), Paldal-gu, Suwon', 'Hwaseong Haenggung', 'Romantic antique whisky bar overlooking Suwon Haenggung night views, known for personal taste recommendations.'],
+    ja: ['ディテールバー', '水原', '京畿道水原市八達区長安洞（行宮洞）', '水原華城行宮', '行宮洞の夜景が広がるアンティーク調のウイスキーバー。好みに合わせた提案を受けながら静かに過ごせます。']
+  },
+  'reforma-suwon': {
+    en: ['Reforma Cigar Bar', 'Suwon', 'Ingye-dong, Paldal-gu, Suwon', 'Suwon City Hall Stn', 'Classic jazz, whisky & cigar lounge in Ingye-dong pairing rich single malts and bourbons in an opulent setting.'],
+    ja: ['リフォルマ シガーバー', '水原', '京畿道水原市八達区仁渓洞', '水原市庁駅', '水原・仁渓洞のクラシックなジャズ＆ウイスキーラウンジ。重厚な空間でモルトやバーボン、シガーを楽しめます。']
+  },
+  'bar1225-ilsan': {
+    en: ['1225 Bar', 'Ilsan', 'Jeongbalsan-dong (Bamnidan-gil), Goyang', 'Jeongbalsan Stn', 'Warm, understated neighborhood hideout on Bamnidan-gil for affordable whiskies and relaxed evening pours.'],
+    ja: ['1225バー', '一山', '京畿道高陽市一山東区鼎鉢山洞', '鼎鉢山駅', '穏やかな照明の下、手頃な価格でウイスキーやハイボールをくつろいで楽しめる一山の隠れ家バーです。']
+  },
+  'geebar-bucheon': {
+    en: ['GEE BAR', 'Bucheon', 'Sang-dong, Wonmi-gu, Bucheon', 'Sang-dong Stn', 'Quiet, well-kept classic single malt bar near Sang-dong Station with a solid, dependable bottle shelf.'],
+    ja: ['GEE BAR', '富川', '京畿道富川市遠美区上洞', '上洞駅', '上洞駅近くの静かで端正なクラシック・シングルモルトバー。幅広いウイスキーを落ち着いて楽しめます。']
+  },
+  'blanc-bucheon': {
+    en: ['Blanc', 'Bucheon', 'Jung-dong (Sinjung-dong), Wonmi-gu, Bucheon', 'Sinjung-dong Stn', 'Modern, polished whisky & cocktail lounge near Sinjung-dong Station with cozy seating built for conversation.'],
+    ja: ['ブラン', '富川', '京畿道富川市遠美区中洞（新中洞）', '新中洞駅', '新中洞駅近くの洗練されたモダンラウンジ。ゆったり会話を楽しめる居心地の良い座席が魅力です。']
+  },
+  'underlounge-suji': {
+    en: ['Under Lounge Yongin Suji', 'Yongin · Suji', 'Pungdeokcheon-dong, Suji-gu, Yongin', 'Suji-gu Office Stn', 'Stylish, dimly lit lounge bar near Suji-gu Office serving trendy cocktails and approachable whiskies.'],
+    ja: ['アンダーラウンジ龍仁水枝店', '龍仁・水枝', '京畿道龍仁市水枝区豊徳川洞', '水枝区庁駅', '水枝区庁駅近くのスタイリッシュなラウンジバー。ムードある照明の下、ウイスキーやカクテルを楽しめます。']
+  },
+  'yahwa-suji': {
+    en: ['Yahwa Suji-gu Office', 'Yongin · Suji', 'Pungdeokcheon-dong, Suji-gu, Yongin', 'Suji-gu Office Stn', 'Relaxed casual bar near Suji-gu Office designed for effortless solo sipping and crisp highballs.'],
+    ja: ['ヤファ水枝区庁店', '龍仁・水枝', '京畿道龍仁市水枝区豊徳川洞', '水枝区庁駅', '水枝区庁駅近くでひとり飲みやウイスキー・ハイボールを気軽に楽しめるカジュアルバーです。']
+  },
+  'amento-songdo': {
+    en: ['Malt Bar Amento', 'Songdo', 'Songdo-dong, Yeonsu-gu, Incheon', 'Central Park Stn', "Songdo's flagship authentic malt bar featuring classic speakeasy charm and a deep sherry-cask backbar."],
+    ja: ['モルトバー アメント', '松島', '仁川延寿区松島洞', 'セントラルパーク駅', '松島を代表する本格モルトバー。趣あるスピークイージー空間で充実のシェリー・シングルモルトを堪能できます。']
+  },
+  'incheon-spirit': {
+    en: ['Incheon Spirit', 'Guwol-dong', 'Guwol-dong, Namdong-gu, Incheon', 'Arts Center Stn', 'Hidden behind a bookshelf door near Arts Center Station — warm personal guidance makes it a favorite for newcomers.'],
+    ja: ['仁川スピリット', '九月洞', '仁川南洞区九月洞', '芸術会館駅', '本棚の扉を開けて入る秘密基地のようなウイスキーバー。親切な提案で初心者からの満足度も高いお店です。']
+  },
+  'a7x-incheon': {
+    en: ['A7X', 'Guwol-dong', 'Guwol-dong, Namdong-gu, Incheon', 'Arts Center Stn', 'Warm wood-toned whisky pub near Guwol Rodeo with a generous bar counter ideal for solo visits or quiet dates.'],
+    ja: ['A7X', '九月洞', '仁川南洞区九月洞', '芸術会館駅', '温かなウッド調のウイスキーパブ。広いカウンター席があり、ひとり飲みや静かなデートによく合います。']
+  },
+  'sloth-bupyeong': {
+    en: ['Sloth Record Bar', 'Bupyeong', 'Bupyeong-dong (Pyeongnidan-gil), Incheon', 'Bupyeong Stn', 'Hidden vinyl music whisky bar on Pyeongnidan-gil pairing warm analog records with highballs and single malts.'],
+    ja: ['スロース レコードバー', '富平', '仁川富平区富平洞', '富平駅', '富平の隠れ家LPミュージック＆ウイスキーバー。心地よいレコードの音色とハイボール・モルトを楽しめます。']
+  },
+  'whiskeasy-incheon': {
+    en: ['Whiskeasy', 'Songdo · Yeonsu', 'Songdo-dong, Yeonsu-gu, Incheon', 'Incheon Nat’l Univ. Stn', 'Dedicated malt & cigar sanctuary tailored for deep dives into smoky peated whiskies and bold bourbons.'],
+    ja: ['ウィスキージー', '松島・延寿', '仁川延寿区松島洞', '仁川大入口駅', 'ウイスキーとシガーを専門に扱う本格モルト空間。重厚なピートやバーボンのペアリングを深く探求できます。']
+  },
+  'pavox-haeundae': {
+    en: ['Pavox Haeundae', 'Haeundae', 'U-dong, Haeundae-gu, Busan', 'Haeundae Stn', "Haeundae's premier high-end malt & cocktail bar, boasting Scottish distillery map decor and an extraordinary backbar."],
+    ja: ['パボックス海雲台', '海雲台', '釜山海雲台区佑洞', '海雲台駅', '海雲台を代表するハイエンドモルト＆カクテルバー。スコットランド地図の内装と圧巻のバックバーが印象的です。']
+  },
+  'thebooze-haeundae': {
+    en: ['The Booze Haeundae', 'Haeundae', 'Jung-dong, Haeundae-gu, Busan', 'Jung-dong Stn', 'Authentic Haeundae speakeasy behind a hidden entrance — soft jazz and deeply complex single malts await.'],
+    ja: ['ザ・ブーズ海雲台', '海雲台', '釜山海雲台区中洞', '中洞駅', '秘密の扉の奥にある海雲台の本格スピークイージー。穏やかなジャズと深いシングルモルトに浸れる空間です。']
+  },
+  'joseph-gwangan': {
+    en: ['Joseph Bar', 'Gwangalli', 'Gwangan-dong, Suyeong-gu, Busan', 'Gwangan Stn', 'Cozy menuless classic bar in Gwangalli where every drink is curated to your palate — ideal for unhurried talks.'],
+    ja: ['ジョセフバー', '広安里', '釜山水泳区広安洞', '広安駅', '広安里でメニュー表を置かず好みに合わせて提案してくれるクラシックバー。落ち着いた語らいに最適です。']
+  },
+  'pyoryu-gwangan': {
+    en: ['Pyoryu', 'Gwangalli', 'Millak-dong (Gwangalli), Suyeong-gu, Busan', 'Geumnyeonsan Stn', 'Hip, stylish bar steps from Gwangalli Beach — a favorite relaxed stop for highballs and cocktails while traveling.'],
+    ja: ['ピョリュ（漂流）', '広安里', '釜山水泳区民楽洞（広安里）', '金蓮山駅', '広安里ビーチ近くの感性豊かなおしゃれバー。旅の途中にハイボールやカクテルを楽しむ二軒目にぴったりです。']
+  },
+  'woodside-seomyeon': {
+    en: ['Woodside', 'Seomyeon · Jeonpo', 'Bujeon-dong (Seomyeon), Busanjin, Busan', 'Seomyeon Stn', 'Classic library-inspired whisky bar in Seomyeon featuring glowing chandeliers and floor-to-ceiling bottle shelves.'],
+    ja: ['ウッドサイド', '西面・田浦', '釜山釜山鎮区釜田洞（西面）', '西面駅', '西面の書斎を思わせるクラシックなウイスキーバー。ウッド調のシャンデリアと圧巻のボトル棚が魅力です。']
+  },
+  'heyjude-jeonpo': {
+    en: ['Hey Jude', 'Seomyeon · Jeonpo', 'Jeonpo-dong, Busanjin-gu, Busan', 'Jeonpo Stn', 'Vintage Beatles-inspired whisky & cocktail bar near Jeonpo Station, loved for both solo nights and dates.'],
+    ja: ['ヘイジュード', '西面・田浦', '釜山釜山鎮区田浦洞', '田浦駅', '田浦駅近くのビートルズの世界観漂うヴィンテージバー。ひとり飲みからデートまで幅広く愛されています。']
+  },
+  'yakjeon-daegu': {
+    en: ['Yakjeon', 'Dongseongno · Gyodong', 'Namseong-ro (Dongseongno), Jung-gu, Daegu', 'Banwoldang Stn', 'Serene alleyway classic whisky & cigar bar near Dongseongno known for thoughtful recommendations and calm poise.'],
+    ja: ['ヤクジョン（薬田）', '東城路・校洞', '大邱中区南城路（東城路）', '半月堂駅', '東城路近くの趣ある路地に佇むクラシックなウイスキー＆シガーバー。細やかな提案と静かな空気感が魅力です。']
+  },
+  'barjuok-daegu': {
+    en: ['Bar Juok', 'Dongseongno · Gyodong', 'Samdeok-dong (Dongseongno), Jung-gu, Daegu', 'Kyungpook Univ. Hosp. Stn', 'A quiet step away from the bustle — an intimate Daegu sanctuary for savoring neat pours and classic cocktails.'],
+    ja: ['バージュオク', '東城路・校洞', '大邱中区三徳洞（東城路）', '慶大病院駅', '繁華街から一歩離れ、静かにウイスキーとカクテルに向き合える感性派バー。デートにもひとり飲みにも好評です。']
+  },
+  'lelat-daejeon': {
+    en: ['Lelat', 'Dunsan-dong', 'Dunsan-dong, Seo-gu, Daejeon', 'City Hall Stn', 'Hotel-lounge elegance in Dunsan-dong with a sleek long bar counter and an impressive wall of single malts.'],
+    ja: ['リレット', '屯山洞', '大田西区屯山洞', '市庁駅', 'ホテルラウンジのように優雅で落ち着いた屯山洞のクラシックバー。長いカウンターと充実のバックバーが魅力です。']
+  },
+  'proof94-daejeon': {
+    en: ['94 Proof', 'Dunsan · Galma', 'Galma-dong, Seo-gu, Daejeon', 'Galma Stn', "Daejeon's whisky mecca stocking 250+ bottles at fair prices — beloved by beginners and peat diehards alike."],
+    ja: ['94プルーフ', '屯山・葛馬', '大田西区葛馬洞', '葛馬駅', '約250種のウイスキーを手頃な価格で味わえる大田の聖地。初心者からピート好きまで熱狂する名店です。']
+  },
+  'lebain-gwangju': {
+    en: ['Bar Le Bain', 'Dongmyeong-dong', 'Dongmyeong-dong, Dong-gu, Gwangju', 'Culture Complex Stn', 'High-ceilinged, European-inflected single malt bar in Dongmyeong-dong specializing in independent bottlings.'],
+    ja: ['バー ル・バン', '東明洞', '光州東区東明洞', '文化殿堂駅', '高い天井と異国情緒が漂う東明洞のシングルモルト専門店。独立瓶詰めの希少モルトや奥深い香りを楽しめます。']
+  },
+  'blanktape-gwangju': {
+    en: ['Blank Tape', 'Dongmyeong-dong', 'Dongmyeong-dong, Dong-gu, Gwangju', 'Culture Complex Stn', 'Relaxed jazz & LP vinyl whisky bar on Dongnidan-gil pouring smooth highballs and approachable single malts.'],
+    ja: ['ブランクテープ', '東明洞', '光州東区東明洞', '文化殿堂駅', '穏やかなジャズとLPサウンドが流れる東明洞のウイスキーバー。まろやかなハイボールとモルトを気軽に楽しめます。']
+  },
+  'nugnas-gangneung': {
+    en: ['Nugnas', 'Gangneung', 'Gyo-dong, Gangneung, Gangwon', 'Gyo-dong, Gangneung', 'Calm, counter-focused whisky & cocktail bar in Gangneung Gyo-dong — ideal for quiet chats with the bartender.'],
+    ja: ['ヌグナス', '江陵', '江原道江陵市校洞', '江陵・校洞', '江陵・校洞の端正なカウンター中心のウイスキー＆カクテルバー。バーテンダーと語らいながら静かに過ごせます。']
+  },
+  'aloha-gangneung': {
+    en: ['Aloha Lounge', 'Gangneung', 'Ponam-dong, Gangneung, Gangwon', 'Gangneung Stn', 'Sky-lounge whisky bar with sweeping Gangneung city views, offering a broad menu of single malts and highballs.'],
+    ja: ['アロハラウンジ', '江陵', '江原道江陵市浦南洞', '江陵駅', '江陵の夜景を一望できるスカイラウンジバー。幅広いシングルモルトとハイボールをゆったり楽しめます。']
+  },
+  'doors-gangneung': {
+    en: ['Doors LP Bar', 'Gangneung', 'Imdang-dong, Gangneung, Gangwon', 'Gangneung Jungang Mkt', "Gangneung's iconic retro vinyl whisky bar — a soulful analog finale to a coastal getaway."],
+    ja: ['ドアーズLPバー', '江陵', '江原道江陵市林塘洞', '江陵中央市場', 'レトロなアナログ感あふれる江陵の代表的LPウイスキーバー。心地よい音楽とともに旅の夜を締めくくれます。']
+  },
+  'geunbon-cheonan': {
+    en: ['Geunbon', 'Cheonan', 'Buldang-dong, Seobuk-gu, Cheonan', 'Cheonan-Asan Stn', 'Trendy, refined cocktail & whisky bar in Sinbuldang delivering crisp hospitality and well-balanced pours.'],
+    ja: ['クンボン（根本）', '天安', '忠清南道天安市西北区仏堂洞', '天安牙山駅', '天安・新仏堂の洗練されたカクテル＆ウイスキーバー。モダンな空間で完成度の高い一杯を味わえます。']
+  },
+  'yahwa-cheonan': {
+    en: ['Yahwa Sinbuldang', 'Cheonan', 'Buldang-dong, Seobuk-gu, Cheonan', 'Sinbuldang', 'Easygoing solo-friendly whisky bar pouring approachable daily drams and crisp highballs without pretension.'],
+    ja: ['ヤファ新仏堂店', '天安', '忠清南道天安市西北区仏堂洞', '新仏堂', 'ひとりでも気軽に立ち寄れるカジュアルバー。多彩なハイボールやデイリーウイスキーを気軽に楽しめます。']
+  },
+  'nowave-cheongju': {
+    en: ['No Wave G-Well City', 'Cheongju', 'Bokdae-dong, Heungdeok-gu, Cheongju', 'G-Well City, Cheongju', 'Calm counter-seat sanctuary welcoming introverts and solo drinkers with fairly priced malt tastings.'],
+    ja: ['ノーウェーブ G-Wellシティ店', '清州', '忠清北道清州市興徳区福台洞', '清州G-Wellシティ', '静かにひとり時間を楽しめる落ち着いたカウンター中心のバー。手頃な価格で多彩なモルトを試せます。']
+  },
+  'jinjoodoga-jeonju': {
+    en: ['Jinju Doga', 'Jeonju', 'Jungang-dong (Waeridan-gil), Wansan, Jeonju', 'Waeridan-gil, Jeonju', 'Celebrated Jeonju bar blending traditional hanok warmth with classic bar craft, strong malts, and signatures.'],
+    ja: ['真珠道家', '全州', '全北全州市完山区中央洞', '全州ウェリダン通り', '韓屋の情緒とクラシックバーの雰囲気が調和する全州の名所。確かなシングルモルトと特製カクテルが人気です。']
+  },
+  'deokgil-jeonju': {
+    en: ['Deokgil Sanghoe', 'Jeonju', 'Gosa-dong (Gaeknidan-gil), Wansan, Jeonju', 'Gaeknidan-gil, Jeonju', 'Cozy alleyway whisky & highball bar on Gaeknidan-gil — a relaxed stop during a Jeonju trip.'],
+    ja: ['トッキル商会', '全州', '全北全州市完山区高士洞', '全州客理団通り', '全州・客理団通りの路地にある温かなウイスキー＆ハイボールバー。旅先で気軽に語り合うのに最適です。']
+  },
+  'nowave-ulsan': {
+    en: ['No Wave Ulsan Samsan', 'Ulsan', 'Samsan-dong, Nam-gu, Ulsan', 'Samsan-dong, Ulsan', 'Private, tranquil counter bar in Ulsan Samsan ideal for solo whisky focus and friendly beginner guidance.'],
+    ja: ['ノーウェーブ蔚山三山店', '蔚山', '蔚山南区三山洞', '蔚山・三山洞', '蔚山・三山洞で静かにひとり飲みとウイスキーに集中できるカウンターバー。初心者も気軽に相談できます。']
+  },
+  'speakeasy-den-cw': {
+    en: ['Speakeasy Den', 'Changwon', 'Sangnam-dong, Seongsan-gu, Changwon', 'Sangnam-dong, Changwon', "Changwon's flagship hidden-door speakeasy offering an upscale, hushed setting and deep single malt shelf."],
+    ja: ['スピークイージー デン', '昌原', '慶尚南道昌原市城山区上南洞', '昌原・上南洞', '隠し扉を探して入る昌原の本格スピークイージー。上質で静かな空間で多彩なシングルモルトを楽しめます。']
+  },
+  'wesukki-cw': {
+    en: ['Wesukki', 'Changwon', 'Jungang-dong, Seongsan-gu, Changwon', 'Jungang-dong, Changwon', 'Atmospheric Changwon LP & whisky bar pairing glowing bottle displays with warm analog vinyl tracks.'],
+    ja: ['ウィスキ', '昌原', '慶尚南道昌原市城山区中央洞', '昌原・中央洞', 'ずらりと並ぶボトルディスプレイと心地よいLPサウンドが溶け合う、昌原・中央洞の感性豊かなバーです。']
+  },
+  'thebooze-jeju': {
+    en: ['The Booze Jeju', 'Jeju City', 'Nohyeong-dong, Jeju City, Jeju', 'Nohyeong Five-way', "Jeju's premier speakeasy entered through a secret phone booth, pouring a classic, high-caliber single malt lineup."],
+    ja: ['ザ・ブーズ済州', '済州市', '済州特別自治道済州市老衡洞', '老衡五差路', '秘密の電話ボックスの扉から入る済州の代表的スピークイージー。質の高いシングルモルトと重厚な雰囲気が魅力です。']
+  },
+  'barseri-jeju': {
+    en: ['Bar Seri', 'Jeju City', 'Ildoil-dong (Old Town), Jeju City', 'Jungang-ro, Jeju', 'Calm, graceful whisky & cocktail bar in Jeju Old Town — welcoming for solo travelers seeking a memorable dram.'],
+    ja: ['バー セリ', '済州市', '済州特別自治道済州市一徒一洞（旧市街）', '済州・中央路', '済州旧市街の静かで優雅な夜を彩るウイスキー＆カクテルバー。ひとり旅でも心地よく一杯を楽しめます。']
+  }
+};
+
+function _barLocArr(bar) {
+  if (!bar || typeof state === 'undefined' || state.lang === 'ko') return null;
+  const entry = BAR_I18N[bar.id];
+  if (!entry) return null;
+  return entry[state.lang] || entry.en || null;
+}
+
+function tBarName(bar) {
+  const a = _barLocArr(bar);
+  return (a && a[0]) || (bar ? bar.name : '');
+}
+function tBarRegion(bar) {
+  const a = _barLocArr(bar);
+  return (a && a[1]) || (bar ? bar.region : '');
+}
+function tBarSubloc(bar) {
+  const a = _barLocArr(bar);
+  return (a && a[2]) || (bar ? bar.subloc : '');
+}
+function tBarStation(bar) {
+  const a = _barLocArr(bar);
+  return (a && a[3]) || (bar ? bar.station : '');
+}
+function tBarDesc(bar) {
+  const a = _barLocArr(bar);
+  return (a && a[4]) || (bar ? bar.desc : '');
+}
+function tBarPrice(bar) {
+  const raw = (bar && bar.priceText) || '';
+  if (typeof state === 'undefined' || state.lang === 'ko') return raw;
+  const m = raw.match(/(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)/);
+  if (!m) return raw;
+  if (state.lang === 'en') {
+    const low = Math.round(parseFloat(m[1]) * 10);
+    const high = Math.round(parseFloat(m[2]) * 10);
+    return `₩${low}K–${high}K / glass`;
+  }
+  return `1杯 ${m[1]}〜${m[2]}万ウォン`;
+}
+function tBarCover(bar) {
+  const raw = (bar && bar.cover) || '';
+  if (typeof state === 'undefined' || state.lang === 'ko') return raw;
+  if (raw.includes('없음')) return state.lang === 'en' ? 'No cover' : 'チャージなし';
+  if (raw.includes('1만원')) return state.lang === 'en' ? '₩10K cover' : 'チャージ1万ウォン';
+  return state.lang === 'en' ? 'Cover charge' : 'チャージあり';
+}
+function tBarWhiskey(w) {
+  if (!w || typeof state === 'undefined' || state.lang === 'ko') return w || '';
+  const entry = BAR_WHISKEY_I18N[w];
+  return (entry && entry[state.lang]) || w;
+}
+function getBarSearchTokens(bar) {
+  if (!bar) return [];
+  const tokens = [bar.name, bar.city, bar.region, bar.subloc, bar.station, bar.desc, ...(bar.whiskeys || [])];
+  const entry = BAR_I18N[bar.id];
+  if (entry) {
+    if (entry.en) tokens.push(...entry.en);
+    if (entry.ja) tokens.push(...entry.ja);
+  }
+  (bar.whiskeys || []).forEach(w => {
+    const we = BAR_WHISKEY_I18N[w];
+    if (we) {
+      if (we.en) tokens.push(we.en);
+      if (we.ja) tokens.push(we.ja);
+    }
+  });
+  return tokens;
+}

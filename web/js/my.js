@@ -1187,14 +1187,14 @@ function openSavedBarsCollectionSheet() {
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
             <div class="my-saved-item" data-col-bar="${b.id}">
-              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${b.name}" loading="lazy" />
+              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${tBarName(b)}" loading="lazy" />
               <div class="my-saved-info">
                 <div class="my-saved-top">
-                  <span class="my-saved-name">${b.name}</span>
+                  <span class="my-saved-name">${tBarName(b)}</span>
                   <span class="my-saved-city">${tRegion(b.city)}</span>
                   ${dist ? `<span class="my-saved-city">${dist}</span>` : ''}
                 </div>
-                <div class="my-saved-sub">${b.region} · ${b.station} · ${b.priceText}</div>
+                <div class="my-saved-sub">${tBarRegion(b)} · ${tBarStation(b)} · ${tBarPrice(b)}</div>
               </div>
               <button type="button" class="my-col-unlike-btn liked" data-col-unbar="${b.id}" aria-label="저장 해제">
                 <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -1577,8 +1577,8 @@ function renderMyBarReviewsSheetBody(reviews) {
       <div class="review-list" style="margin-bottom:8px;">
         ${list.map(r => {
           const bar = BARS.find(b => b.id === r.bar_id);
-          const barName = bar ? bar.name : r.bar_id;
-          const barRegion = bar ? (tRegion(bar.city) + ' · ' + bar.region) : '';
+          const barName = bar ? tBarName(bar) : r.bar_id;
+          const barRegion = bar ? (tRegion(bar.city) + ' · ' + tBarRegion(bar)) : '';
           const tags = Array.isArray(r.tags) ? r.tags : [];
           const photos = Array.isArray(r.photos) ? r.photos : [];
           return `

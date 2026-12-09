@@ -296,8 +296,8 @@ function openReviewWriteScreen(barId) {
 
   body.innerHTML = `
     <div class="rw-bar-banner">
-      <div class="rw-bar-name">${escapeReviewHtml(bar.name)}</div>
-      <div class="rw-bar-sub">${escapeReviewHtml(bar.region)} · ${escapeReviewHtml(bar.subloc)}</div>
+      <div class="rw-bar-name">${escapeReviewHtml(tBarName(bar))}</div>
+      <div class="rw-bar-sub">${escapeReviewHtml(tBarRegion(bar))} · ${escapeReviewHtml(tBarSubloc(bar))}</div>
     </div>
 
     <div class="rw-section">
@@ -830,10 +830,15 @@ function renderBarCards(containerEl, bars, emptyMsg) {
     const photoSrc = getBarPhoto(bar);
     const pendingCls = isBarPhotoReady(bar) ? 'photo-loaded' : 'photo-pending';
     const loadAttr = idx < 6 ? 'eager' : 'lazy';
+    const bName = tBarName(bar);
+    const bSubloc = tBarSubloc(bar);
+    const bDesc = tBarDesc(bar);
+    const bPrice = tBarPrice(bar);
+    const bCover = tBarCover(bar);
     return `
       <div class="bar-card" data-bar-id="${bar.id}">
         <div class="bar-card-visual has-photo" data-open-detail="${bar.id}">
-          <img class="bar-card-photo ${pendingCls}" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="${loadAttr}" decoding="async" />
+          <img class="bar-card-photo ${pendingCls}" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bName)}" loading="${loadAttr}" decoding="async" />
           <div class="bar-card-scrim" aria-hidden="true"></div>
           <div class="visual-top">
             <span class="match-badge">${tl('취향 ' + bar.match + '% 일치', bar.match + '% Match', 'マッチ度 ' + bar.match + '%')}${distText ? ' · ' + distText : ''}${ratingBadge}</span>
@@ -843,22 +848,22 @@ function renderBarCards(containerEl, bars, emptyMsg) {
           </div>
           <div class="visual-bottom">
             <div>
-              <div class="bar-name">${bar.name}</div>
-              <div class="bar-subloc">${bar.subloc}</div>
+              <div class="bar-name">${bName}</div>
+              <div class="bar-subloc">${bSubloc}</div>
             </div>
           </div>
         </div>
         <div class="bar-card-body">
-          <div class="bar-desc" data-open-detail="${bar.id}">${bar.desc}</div>
+          <div class="bar-desc" data-open-detail="${bar.id}">${bDesc}</div>
           <div class="bar-meta-row">
-            <span>${bar.priceText}</span>
+            <span>${bPrice}</span>
             <span class="bar-meta-dot">•</span>
-            <span>${bar.cover}</span>
+            <span>${bCover}</span>
             <span class="bar-meta-dot">•</span>
             <span>${bar.hours}</span>
           </div>
           <div class="bar-whiskeys">
-            ${bar.whiskeys.map(w => '<span class="whiskey-tag">' + w + '</span>').join('')}
+            ${bar.whiskeys.map(w => '<span class="whiskey-tag">' + tBarWhiskey(w) + '</span>').join('')}
           </div>
           <div class="bar-card-actions">
             <button class="btn-detail" data-open-detail="${bar.id}">${tl('상세 보기', 'Details', '詳細を見る')}</button>
@@ -955,15 +960,21 @@ function openDetailSheet(id) {
   const isBarLiked = state.likes.has(bar.id);
   const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
   const heroPhoto = getBarPhoto(bar);
+  const bName = tBarName(bar);
+  const bRegion = tBarRegion(bar);
+  const bSubloc = tBarSubloc(bar);
+  const bDesc = tBarDesc(bar);
+  const bPrice = tBarPrice(bar);
+  const bCover = tBarCover(bar);
 
   sheetBody.innerHTML = `
     <div class="sheet-hero-photo-wrap">
-      <img class="sheet-hero-photo" data-bar-photo-id="${bar.id}" src="${heroPhoto}" alt="${escapeReviewHtml(bar.name)}" />
+      <img class="sheet-hero-photo" data-bar-photo-id="${bar.id}" src="${heroPhoto}" alt="${escapeReviewHtml(bName)}" />
       <div class="sheet-hero-scrim" aria-hidden="true"></div>
       <span class="sheet-hero-mood-pill">${tLabel('mood', bar.mood - 1)} · ${tLabel('space', bar.space - 1)}</span>
     </div>
     <div class="sheet-title-row">
-      <div class="sheet-bar-name">${bar.name}</div>
+      <div class="sheet-bar-name">${bName}</div>
       <div class="sheet-title-actions">
         <span class="sheet-match">${tl('취향 ' + bar.match + '%', bar.match + '% Match', 'マッチ ' + bar.match + '%')}</span>
         <button type="button" class="sheet-bar-like-btn ${isBarLiked ? 'liked' : ''}" id="sheetBarLikeBtn" aria-label="${isBarLiked ? tl('찜 해제', 'Remove', '保存解除') : tl('바 찜하기', 'Save bar', '保存する')}">
@@ -971,12 +982,12 @@ function openDetailSheet(id) {
         </button>
       </div>
     </div>
-    <div class="sheet-addr">${bar.region} · ${bar.subloc}</div>
-    <div class="sheet-desc">${bar.desc}</div>
+    <div class="sheet-addr">${bRegion} · ${bSubloc}</div>
+    <div class="sheet-desc">${bDesc}</div>
     <div class="sheet-info-grid">
-      <div class="info-box"><div class="info-box-label">${tl('가격대', 'Price Range', '価格帯')}</div><div class="info-box-val">${bar.priceText}</div></div>
+      <div class="info-box"><div class="info-box-label">${tl('가격대', 'Price Range', '価格帯')}</div><div class="info-box-val">${bPrice}</div></div>
       <div class="info-box"><div class="info-box-label">${tl('영업시간', 'Hours', '営業時間')}</div><div class="info-box-val">${bar.hours}</div></div>
-      <div class="info-box"><div class="info-box-label">${tl('커버차지', 'Cover Charge', 'チャージ')}</div><div class="info-box-val">${bar.cover}</div></div>
+      <div class="info-box"><div class="info-box-label">${tl('커버차지', 'Cover Charge', 'チャージ')}</div><div class="info-box-val">${bCover}</div></div>
       <div class="info-box"><div class="info-box-label">${tl('추천 공간', 'Best For', 'おすすめ')}</div><div class="info-box-val">${tLabel('space', bar.space - 1)}</div></div>
     </div>
     <div class="sheet-sec-title">${tl('이 바의 취향 프로필', 'Bar Vibe Profile', 'このバーの雰囲気')}</div>
@@ -988,7 +999,7 @@ function openDetailSheet(id) {
     </div>
     <div class="sheet-sec-title">${tl('대표 보유 위스키', 'Featured Whiskies', '主な取扱ウイスキー')}</div>
     <div class="bar-whiskeys" style="margin-bottom:20px;">
-      ${bar.whiskeys.map(w => '<span class="whiskey-tag">' + w + '</span>').join('')}
+      ${bar.whiskeys.map(w => '<span class="whiskey-tag">' + tBarWhiskey(w) + '</span>').join('')}
     </div>
     <div class="bar-reviews-section" id="barReviewsSection" data-bar-id="${bar.id}">
       <div class="review-sec-header">
@@ -1010,8 +1021,8 @@ function openDetailSheet(id) {
       barLikeBtn.classList.toggle('liked', nowLiked);
       barLikeBtn.setAttribute('aria-label', nowLiked ? tl('찜 해제', 'Remove', '保存解除') : tl('바 찜하기', 'Save bar', '保存する'));
       showToast(nowLiked
-        ? tl(bar.name + '을(를) 찜한 바에 저장했어요', 'Saved ' + bar.name + ' to your bars', bar.name + 'を保存しました')
-        : tl(bar.name + ' 찜 해제됨', 'Removed ' + bar.name, bar.name + 'の保存を解除しました'));
+        ? tl(bName + '을(를) 찜한 바에 저장했어요', 'Saved ' + bName + ' to your bars', bName + 'を保存しました')
+        : tl(bName + ' 찜 해제됨', 'Removed ' + bName, bName + 'の保存を解除しました'));
     });
   }
   const sheetNaverBtn = sheetBody.querySelector('.sheet-naver-cta');

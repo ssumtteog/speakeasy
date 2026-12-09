@@ -166,18 +166,25 @@ function tDictGroup(gp) {
   return (map[gp] && map[gp][state.lang]) || gp;
 }
 
-function openGlossarySheet(index) {
+function openGlossarySheet(index, returnGroup) {
   const item = GUIDE_GLOSSARY[index];
   if (!item) return;
+  const backGroup = returnGroup || '전체';
   sheetBody.innerHTML = `
+    <button type="button" class="guide-sheet-back" id="backToFullDictBtn">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>${tl('용어 사전 목록', 'Back to Glossary', '用語辞典一覧')}</span>
+    </button>
     <div class="sheet-title-row">
       <div class="sheet-bar-name">${escapeGuideHtml(gLoc(item, 'term'))}</div>
       <span class="sheet-match">${escapeGuideHtml(tDictGroup(item.group || '바 · 음용'))}</span>
     </div>
-    <div class="sheet-desc" style="margin-top:14px; margin-bottom:14px;">${escapeGuideHtml(gLoc(item, 'desc'))}</div>
-    <button type="button" class="my-sheet-secondary-cta" id="openFullDictFromItem">${tl('위스키 사전 전체 보기 (' + GUIDE_GLOSSARY.length + '개)', 'View Full Glossary (' + GUIDE_GLOSSARY.length + ' terms)', '用語辞典をすべて見る (' + GUIDE_GLOSSARY.length + '語)')}</button>
+    <div class="guide-detail-card">
+      <div class="guide-detail-body">${escapeGuideHtml(gLoc(item, 'desc'))}</div>
+    </div>
   `;
-  document.getElementById('openFullDictFromItem')?.addEventListener('click', () => openFullDictionarySheet(item.group || '전체'));
+  document.getElementById('backToFullDictBtn')?.addEventListener('click', () => openFullDictionarySheet(backGroup));
+  sheetBody.scrollTop = 0;
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
 }
@@ -185,27 +192,29 @@ function openGlossarySheet(index) {
 function openFullDictionarySheet(activeGroup) {
   const group = activeGroup || '전체';
   const groups = ['전체', '바 · 음용', '캐스크 · 숙성', '심화 · 매니아'];
+  const indexed = GUIDE_GLOSSARY.map((g, idx) => ({ g, idx }));
   const items = group === '전체'
-    ? GUIDE_GLOSSARY
-    : GUIDE_GLOSSARY.filter(g => g.group === group);
+    ? indexed
+    : indexed.filter(({ g }) => g.group === group);
 
   sheetBody.innerHTML = `
-    <div class="sheet-title-row" style="margin-bottom:12px;">
+    <div class="sheet-title-row" style="margin-bottom:6px;">
       <div class="sheet-bar-name">${tl('위스키 용어 사전', 'Whisky Glossary', 'ウイスキー用語辞典')}</div>
       <span class="sheet-match">${tl(items.length + '개', items.length + ' terms', items.length + '語')}</span>
     </div>
+    <div class="guide-sheet-hint">${tl('궁금한 용어를 탭하면 자세한 설명을 볼 수 있어요.', 'Tap any term to read its full explanation.', '気になる用語をタップすると詳しい解説が見られます。')}</div>
     <div class="guide-dict-tabs">
       ${groups.map(gp => `<button type="button" class="guide-dict-tab ${gp === group ? 'active' : ''}" data-dict-tab="${gp}">${tDictGroup(gp)}</button>`).join('')}
     </div>
-    <div class="guide-dict-list">
-      ${items.map(g => `
-        <div class="guide-dict-item">
-          <div class="guide-dict-head">
-            <span class="guide-dict-term">${escapeGuideHtml(gLoc(g, 'term'))}</span>
-            <span class="guide-dict-group">${escapeGuideHtml(tDictGroup(g.group || ''))}</span>
-          </div>
-          <div class="guide-dict-desc">${escapeGuideHtml(gLoc(g, 'desc'))}</div>
-        </div>
+    <div class="guide-index-list">
+      ${items.map(({ g, idx }) => `
+        <button type="button" class="guide-index-row" data-open-glossary="${idx}">
+          <span class="guide-index-title">${escapeGuideHtml(gLoc(g, 'term'))}</span>
+          <span class="guide-index-right">
+            ${group === '전체' ? `<span class="guide-dict-group">${escapeGuideHtml(tDictGroup(g.group || ''))}</span>` : ''}
+            <svg class="guide-index-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
       `).join('')}
     </div>
   `;
@@ -213,30 +222,32 @@ function openFullDictionarySheet(activeGroup) {
   sheetBody.querySelectorAll('[data-dict-tab]').forEach(btn => {
     btn.addEventListener('click', () => openFullDictionarySheet(btn.dataset.dictTab));
   });
+  sheetBody.querySelectorAll('[data-open-glossary]').forEach(btn => {
+    btn.addEventListener('click', () => openGlossarySheet(parseInt(btn.dataset.openGlossary, 10), group));
+  });
 
+  sheetBody.scrollTop = 0;
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
 }
 
 function openFullPairingsSheet() {
   sheetBody.innerHTML = `
-    <div class="sheet-title-row" style="margin-bottom:14px;">
+    <div class="sheet-title-row" style="margin-bottom:6px;">
       <div class="sheet-bar-name">${tl('스타일별 안주 페어링', 'Whisky & Food Pairings', 'スタイル別ペアリング')}</div>
       <span class="sheet-match">${tl(GUIDE_PAIRINGS.length + '종', GUIDE_PAIRINGS.length + ' styles', GUIDE_PAIRINGS.length + '種')}</span>
     </div>
-    <div class="guide-dict-list">
-      ${GUIDE_PAIRINGS.map(p => {
-        const foods = gLoc(p, 'foods') || p.foods;
-        return `
-        <button type="button" class="guide-search-item" data-open-pairing="${p.id}">
-          <div class="guide-dict-head">
-            <span class="guide-dict-term">${escapeGuideHtml(gLoc(p, 'style'))}</span>
+    <div class="guide-sheet-hint">${tl('위스키 스타일을 선택하면 어울리는 안주와 이유를 알려드려요.', 'Choose a whisky style to explore curated bites and pairing notes.', 'スタイルを選ぶと相性の良いおつまみと理由が見られます。')}</div>
+    <div class="guide-index-list">
+      ${GUIDE_PAIRINGS.map(p => `
+        <button type="button" class="guide-index-row" data-open-pairing="${p.id}">
+          <span class="guide-index-title">${escapeGuideHtml(gLoc(p, 'style'))}</span>
+          <span class="guide-index-right">
             <span class="guide-dict-group">${escapeGuideHtml(gLoc(p, 'badge'))}</span>
-          </div>
-          <div class="guide-dict-desc">${escapeGuideHtml(foods.join(' · '))}</div>
+            <svg class="guide-index-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
         </button>
-      `;
-      }).join('')}
+      `).join('')}
     </div>
   `;
 
@@ -244,6 +255,7 @@ function openFullPairingsSheet() {
     btn.addEventListener('click', () => openPairingSheet(btn.dataset.openPairing));
   });
 
+  sheetBody.scrollTop = 0;
   sheetScrim.classList.add('open');
   detailSheet.classList.add('open');
 }
@@ -254,11 +266,15 @@ function openPairingSheet(pairingId) {
   const foods = gLoc(p, 'foods') || p.foods;
   const examplesDisp = gLoc(p, 'examples') || p.examples;
   sheetBody.innerHTML = `
+    <button type="button" class="guide-sheet-back" id="backToPairingsBtn">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>${tl('안주 페어링 목록', 'Back to Pairings', 'ペアリング一覧')}</span>
+    </button>
     <div class="sheet-title-row">
       <div class="sheet-bar-name">${escapeGuideHtml(gLoc(p, 'style'))}</div>
       <span class="sheet-match">${escapeGuideHtml(gLoc(p, 'badge'))}</span>
     </div>
-    <div class="sheet-addr" style="margin-bottom:14px;">${escapeGuideHtml(gLoc(p, 'subtitle'))}</div>
+    <div class="sheet-addr" style="margin-bottom:16px;">${escapeGuideHtml(gLoc(p, 'subtitle'))}</div>
 
     <div class="sheet-sec-title">${tl('추천 안주 페어링', 'Recommended Bites', 'おすすめのおつまみ')}</div>
     <div class="bar-whiskeys" style="margin-bottom:18px;">
@@ -271,14 +287,13 @@ function openPairingSheet(pairingId) {
     </div>
 
     <div class="sheet-sec-title">${tl('어울리는 대표 위스키', 'Great Bottles to Pair', 'おすすめの銘柄')}</div>
-    <div class="bar-whiskeys" style="margin-bottom:16px;">
+    <div class="bar-whiskeys" style="margin-bottom:8px;">
       ${p.examples.map((koEx, idx) => `<button type="button" class="whiskey-tag" style="cursor:pointer;" data-pairing-whisky="${escapeGuideHtml(koEx)}">${escapeGuideHtml(examplesDisp[idx] || koEx)} →</button>`).join('')}
     </div>
-
-    <button type="button" class="my-sheet-secondary-cta" id="openAllPairingsFromDetail">${tl('안주 페어링 전체 보기 (' + GUIDE_PAIRINGS.length + '종)', 'All Food Pairings (' + GUIDE_PAIRINGS.length + ')', 'ペアリング一覧を見る (' + GUIDE_PAIRINGS.length + '種)')}</button>
   `;
 
-  document.getElementById('openAllPairingsFromDetail')?.addEventListener('click', openFullPairingsSheet);
+  document.getElementById('backToPairingsBtn')?.addEventListener('click', openFullPairingsSheet);
+  sheetBody.scrollTop = 0;
 
   sheetBody.querySelectorAll('[data-pairing-whisky]').forEach(btn => {
     btn.addEventListener('click', () => {

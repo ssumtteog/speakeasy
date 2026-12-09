@@ -135,7 +135,7 @@ function getMapMatchingBars() {
   return BARS.filter(bar => {
     if (mapState.city !== '전체' && bar.city !== mapState.city) return false;
     if (q) {
-      const hay = [bar.name, bar.city, bar.region, bar.subloc, bar.station, ...bar.whiskeys]
+      const hay = (typeof getBarSearchTokens === 'function' ? getBarSearchTokens(bar) : [bar.name, bar.city, bar.region, bar.subloc, bar.station, ...bar.whiskeys])
         .join(' ')
         .toLowerCase()
         .replace(/\s+/g, '');
@@ -202,7 +202,7 @@ function createPinIcon(bar, isSaved, isSelected, isSearchMode) {
     html: `
       <div class="${cls}">
         ${pinHtml}
-        <div class="se-pin-label">${bar.name}</div>
+        <div class="se-pin-label">${tBarName(bar)}</div>
       </div>
     `
   });
@@ -377,19 +377,24 @@ function renderMapCardCarousel(bars) {
     const distText = formatDistanceText(getBarDistanceKm(bar));
     const photoSrc = typeof getBarPhoto === 'function' ? getBarPhoto(bar) : '';
     const naverUrl = 'https://map.naver.com/p/search/' + encodeURIComponent(bar.naverQuery);
+    const bName = tBarName(bar);
+    const bRegion = tBarRegion(bar);
+    const bStation = tBarStation(bar);
+    const bPrice = tBarPrice(bar);
+    const bWhiskeys = bar.whiskeys.slice(0, 2).map(tBarWhiskey).join(', ');
     return `
       <article class="map-swipe-card ${isActive ? 'is-active' : ''}" data-map-card-id="${bar.id}">
         <div class="map-swipe-thumb-wrap" data-map-open-detail="${bar.id}">
-          <img class="map-swipe-thumb" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bar.name)}" loading="lazy" />
+          <img class="map-swipe-thumb" data-bar-photo-id="${bar.id}" src="${photoSrc}" alt="${escapeReviewHtml(bName)}" loading="lazy" />
           <span class="map-swipe-match">${tl('취향 ' + match + '%', match + '%', match + '%')}</span>
         </div>
         <div class="map-swipe-body">
           <div>
             <div class="map-swipe-top">
               <div class="map-swipe-titles" data-map-open-detail="${bar.id}">
-                <div class="map-swipe-name">${bar.name}</div>
-                <div class="map-swipe-sub">${distText ? `<strong>${distText}</strong> · ` : ''}${tRegion(bar.city)} ${bar.region} · ${bar.station}</div>
-                <div class="map-swipe-price">${bar.priceText} · ${bar.whiskeys.slice(0, 2).join(', ')}</div>
+                <div class="map-swipe-name">${bName}</div>
+                <div class="map-swipe-sub">${distText ? `<strong>${distText}</strong> · ` : ''}${tRegion(bar.city)} ${bRegion} · ${bStation}</div>
+                <div class="map-swipe-price">${bPrice} · ${bWhiskeys}</div>
               </div>
               <button type="button" class="map-card-icon-btn ${isLiked ? 'liked' : ''}" data-map-like-id="${bar.id}" aria-label="${tl('바 저장', 'Save bar', '保存')}">
                 <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -418,9 +423,10 @@ function renderMapCardCarousel(bars) {
       const b = BARS.find(x => x.id === id);
       toggleLike(id);
       if (b) {
+        const bn = tBarName(b);
         showToast(state.likes.has(id)
-          ? tl(b.name + ' 저장됨 (지도에 핑 표시)', 'Saved ' + b.name, b.name + 'を保存しました')
-          : tl(b.name + ' 저장 해제됨', 'Removed ' + b.name, b.name + 'の保存を解除しました'));
+          ? tl(bn + ' 저장됨 (지도에 핑 표시)', 'Saved ' + bn, bn + 'を保存しました')
+          : tl(bn + ' 저장 해제됨', 'Removed ' + bn, bn + 'の保存を解除しました'));
       }
     });
   });
@@ -494,16 +500,16 @@ function openMapListSheet() {
           const dist = formatDistanceText(getBarDistanceKm(b));
           return `
             <div class="guide-brand-card" data-map-list-bar="${b.id}" style="padding:11px 12px;">
-              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${escapeReviewHtml(b.name)}" loading="lazy" />
+              <img class="map-list-thumb" data-bar-photo-id="${b.id}" src="${typeof getBarPhoto === 'function' ? getBarPhoto(b) : ''}" alt="${escapeReviewHtml(tBarName(b))}" loading="lazy" />
               <div class="guide-brand-info">
                 <div class="guide-brand-top">
-                  <span class="guide-brand-name">${b.name}</span>
+                  <span class="guide-brand-name">${tBarName(b)}</span>
                   <span class="guide-brand-count">${tRegion(b.city)}</span>
                   ${dist ? `<span class="guide-brand-count">${dist}</span>` : ''}
                   ${isSaved ? '<span class="guide-brand-count" style="background:rgba(201,168,108,0.24); color:var(--whiskey-text);">' + tl('저장됨', 'Saved', '保存済') + '</span>' : ''}
                 </div>
                 <div class="guide-brand-sub" style="-webkit-line-clamp:1;">
-                  <strong style="color:var(--text);">${b.region}</strong> · ${b.station} · ${b.priceText}
+                  <strong style="color:var(--text);">${tBarRegion(b)}</strong> · ${tBarStation(b)} · ${tBarPrice(b)}
                 </div>
               </div>
               <div class="guide-arrow">

@@ -122,7 +122,7 @@ function computeSearchMatches(params) {
       if (!matchesPriceBar(b, price)) return false;
       if (!matchesSearchTag(b, tag)) return false;
       if (!q) return true;
-      const hay = normText([b.name, b.city, b.region, b.subloc, b.station, b.desc, ...b.whiskeys].join(' '));
+      const hay = normText((typeof getBarSearchTokens === 'function' ? getBarSearchTokens(b) : [b.name, b.city, b.region, b.subloc, b.station, b.desc, ...b.whiskeys]).join(' '));
       if (hay.includes(q)) return true;
       return matchedBrands.some(br => b.whiskeys.some(bw => normText(bw).includes(br)));
     })
@@ -330,12 +330,12 @@ function openWhiskySheet(id) {
     ${carryingBars.length > 0 ? `
       <div class="sheet-sec-title">${tl('이 위스키를 즐길 수 있는 전국 바 (' + carryingBars.length + '곳)', 'Bars Serving This Bottle (' + carryingBars.length + ')', 'このウイスキーが飲めるバー (' + carryingBars.length + '軒)')}</div>
       <div class="bar-whiskeys" style="margin-bottom:16px;">
-        ${carryingBars.map(b => '<button class="whiskey-tag" style="cursor:pointer;" data-jump-bar="' + b.id + '">' + b.name + ' (' + tRegion(b.city) + ') →</button>').join('')}
+        ${carryingBars.map(b => '<button class="whiskey-tag" style="cursor:pointer;" data-jump-bar="' + b.id + '">' + tBarName(b) + ' (' + tRegion(b.city) + ') →</button>').join('')}
       </div>
     ` : `
       <div class="sheet-sec-title">${tl(w.category + ' 취향에 어울리는 전국 추천 바', 'Great Bars for ' + tCat(w.category) + ' Lovers', tCat(w.category) + '好きにおすすめのバー')}</div>
       <div class="bar-whiskeys" style="margin-bottom:16px;">
-        ${styleFallbackBars.map(b => '<button class="whiskey-tag" style="cursor:pointer;" data-jump-bar="' + b.id + '">' + b.name + ' (' + tRegion(b.city) + ') →</button>').join('')}
+        ${styleFallbackBars.map(b => '<button class="whiskey-tag" style="cursor:pointer;" data-jump-bar="' + b.id + '">' + tBarName(b) + ' (' + tRegion(b.city) + ') →</button>').join('')}
       </div>
     `}
   `;

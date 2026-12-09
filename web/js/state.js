@@ -454,6 +454,11 @@ function applyLanguage(lang, silentNative) {
   if (mapPillTxt && (typeof mapState === 'undefined' || !mapState.initialized)) {
     mapPillTxt.textContent = tl('저장한 바 ' + state.likes.size + '곳 · 목록', state.likes.size + ' Saved · List', '保存 ' + state.likes.size + '軒・一覧');
   }
+  const mapToggleTxt = document.getElementById('mapCarouselToggleText');
+  if (mapToggleTxt) {
+    const collapsed = typeof mapState !== 'undefined' && mapState.carouselCollapsed;
+    mapToggleTxt.textContent = collapsed ? tl('카드 보기', 'Show Cards', 'カード表示') : tl('접기', 'Hide', '閉じる');
+  }
 }
 
 function setProfileState(nextProfile, silentNative) {
