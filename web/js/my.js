@@ -1229,6 +1229,7 @@ function openSavedBarsCollectionSheet() {
 
   document.getElementById('colBarsOpenMapBtn')?.addEventListener('click', () => {
     closeDetailSheet();
+    if (typeof setMapSavedOnlyMode === 'function') setMapSavedOnlyMode(true, true);
     jumpToTab('map');
   });
 

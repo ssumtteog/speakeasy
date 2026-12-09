@@ -942,7 +942,10 @@ function toggleLike(id) {
   postToNative({ type: 'LIKES', likes: likesArr });
   if (typeof scheduleCloudSync === 'function') scheduleCloudSync('likes');
   updateLikeBadge();
-  if (typeof refreshMapMarkers === 'function') refreshMapMarkers();
+  if (typeof refreshMapMarkers === 'function') {
+    const keepCarousel = typeof mapState !== 'undefined' && !mapState.savedOnly;
+    refreshMapMarkers(keepCarousel);
+  }
   if (state.view === 'my' && typeof renderMyView === 'function') renderMyView();
   if (state.view === 'search') renderSearchResults();
   else if (state.view === 'results' || state.view === 'likes') renderResults();

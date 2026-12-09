@@ -426,9 +426,11 @@ function applyLanguage(lang, silentNative) {
   // Map static strings
   const mapInput = document.getElementById('mapSearchInput');
   if (mapInput) mapInput.placeholder = t('mapPlaceholder');
-  document.querySelectorAll('#mapChipsScroll .map-chip').forEach(chip => {
+  document.querySelectorAll('#mapChipsScroll .map-chip[data-mcity]').forEach(chip => {
     chip.textContent = tRegion(chip.dataset.mcity);
   });
+  const savedChipLabel = document.getElementById('mapSavedChipLabel');
+  if (savedChipLabel) savedChipLabel.textContent = tl('찜한 바', 'Saved', '保存済み');
 
   // Active header title
   const headerTitle = document.getElementById('headerTitle');

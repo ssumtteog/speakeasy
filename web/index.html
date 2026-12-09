@@ -265,6 +265,11 @@
               </button>
             </div>
             <div class="map-chips-scroll" id="mapChipsScroll">
+              <button type="button" class="map-chip map-saved-chip" id="mapSavedFilterChip" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                <span id="mapSavedChipLabel">찜한 바</span>
+                <span class="map-saved-chip-cnt" id="mapSavedChipCount">0</span>
+              </button>
               <button class="map-chip active" data-mcity="전체">전국</button>
               <button class="map-chip" data-mcity="서울">서울</button>
               <button class="map-chip" data-mcity="경기">경기</button>
@@ -281,16 +286,13 @@
             </div>
           </div>
 
-          <!-- Right circular floating buttons (Location Ping Saved / Explore / Nationwide Reset) -->
+          <!-- Right circular floating buttons (Saved Only toggle / My GPS Location) -->
           <div class="map-controls">
-            <button class="map-round-btn active" id="mapFocusSavedBtn" aria-label="저장한 바 핑 보기" title="저장한 바 핑 보기">
-              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>
+            <button class="map-round-btn" id="mapFocusSavedBtn" aria-label="찜한 바만 보기" title="찜한 바만 보기">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               <span class="map-round-badge" id="mapSavedCount">0</span>
             </button>
-            <button class="map-round-btn" id="mapExploreAllBtn" aria-label="전국 전체 바 둘러보기" title="전체 바 둘러보기">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-            </button>
-            <button class="map-round-btn" id="mapResetBtn" aria-label="전국 보기" title="전국 보기">
+            <button class="map-round-btn" id="mapResetBtn" aria-label="내 위치 보기" title="내 위치 보기">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
             </button>
           </div>

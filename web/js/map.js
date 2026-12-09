@@ -8,11 +8,13 @@ const mapState = {
   markersLayer: null,
   city: '전체',
   query: '',
-  exploreAll: false, // When user has saved bars: shows saved bars first; if 0 saved bars, auto-shows nearby/recommended bars!
+  savedOnly: false, // Dedicated Saved-Only filter mode (OFF by default so all bars swipe freely!)
   selectedBarId: null,
   carouselCollapsed: false,
   carouselBars: [],
+  carouselLang: 'ko',
   ignoreCarouselScroll: false,
+  isUserDraggingCarousel: false,
   hasCenteredOnUser: false
 };
 
@@ -146,33 +148,30 @@ function getMapMatchingBars() {
 }
 
 function getMapVisiblePins() {
-  const q = mapState.query.trim();
   const candidates = getMapMatchingBars();
-  let list;
-  if (q || mapState.exploreAll) {
-    list = candidates.slice();
-  } else {
+  if (mapState.savedOnly) {
+    const likedOrder = Array.from(state.likes).reverse();
     const saved = candidates.filter(b => state.likes.has(b.id));
-    // Naver Map feel: if user has saved bars show them, otherwise automatically show nearby / top-matched bars!
-    list = saved.length > 0 ? saved : candidates.slice();
+    saved.sort((a, b) => likedOrder.indexOf(a.id) - likedOrder.indexOf(b.id));
+    return saved;
   }
 
-  // Sort smartly: saved first (when mixed), then closest to user or map center, then taste match
-  const center = state.userLocation
-    ? state.userLocation
-    : (mapState.leafletMap ? mapState.leafletMap.getCenter() : { lat: 37.535, lng: 126.995 });
+  // Stable sort anchor (user GPS or fixed city preset — NEVER live shifting map.getCenter()!)
+  const cityAnchor = (mapState.city !== '전체' && MAP_CITY_VIEWS[mapState.city])
+    ? MAP_CITY_VIEWS[mapState.city]
+    : { lat: 37.535, lng: 126.995 };
+  const anchor = state.userLocation || cityAnchor;
+  const list = candidates.slice();
   list.sort((a, b) => {
-    const da = calcDistanceKm(center.lat, center.lng, a.lat, a.lng);
-    const db = calcDistanceKm(center.lat, center.lng, b.lat, b.lng);
+    const da = calcDistanceKm(anchor.lat, anchor.lng, a.lat, a.lng);
+    const db = calcDistanceKm(anchor.lat, anchor.lng, b.lat, b.lng);
     return da - db || calcMatch(b) - calcMatch(a);
   });
   return list;
 }
 
 function isShowingSavedOnly() {
-  if (mapState.query.trim() || mapState.exploreAll) return false;
-  const candidates = getMapMatchingBars();
-  return candidates.some(b => state.likes.has(b.id));
+  return Boolean(mapState.savedOnly);
 }
 
 function createPinIcon(bar, isSaved, isSelected, isSearchMode) {
@@ -246,16 +245,22 @@ function updateZoomLabelState() {
 
 function refreshMapMarkers(skipCarouselRebuild) {
   const savedCountEl = document.getElementById('mapSavedCount');
+  const savedChipCountEl = document.getElementById('mapSavedChipCount');
+  const savedChipBtn = document.getElementById('mapSavedFilterChip');
   const listPillText = document.getElementById('mapListPillText');
-  const exploreBtn = document.getElementById('mapExploreAllBtn');
   const savedBtn = document.getElementById('mapFocusSavedBtn');
   const dock = document.getElementById('mapBottomDock');
   const toggleBtn = document.getElementById('mapCarouselToggle');
   const toggleTxt = document.getElementById('mapCarouselToggleText');
 
   const savedOnly = isShowingSavedOnly();
-  if (savedCountEl) savedCountEl.textContent = String(state.likes.size);
-  if (exploreBtn) exploreBtn.classList.toggle('explore-on', mapState.exploreAll || !savedOnly);
+  const likeCountStr = String(state.likes.size);
+  if (savedCountEl) savedCountEl.textContent = likeCountStr;
+  if (savedChipCountEl) savedChipCountEl.textContent = likeCountStr;
+  if (savedChipBtn) {
+    savedChipBtn.classList.toggle('active', savedOnly);
+    savedChipBtn.setAttribute('aria-pressed', savedOnly ? 'true' : 'false');
+  }
   if (savedBtn) savedBtn.classList.toggle('active', savedOnly);
 
   const q = mapState.query.trim();
@@ -266,7 +271,7 @@ function refreshMapMarkers(skipCarouselRebuild) {
       listPillText.textContent = tl(`"${q}" ${visibleBars.length}곳 · 목록`, `"${q}" · ${visibleBars.length} · List`, `「${q}」${visibleBars.length}軒・一覧`);
     } else if (savedOnly) {
       listPillText.textContent = tl(
-        `${mapState.city === '전체' ? '저장한 바 ' : mapState.city + ' 저장한 바 '}${visibleBars.length}곳 · 목록`,
+        `${mapState.city === '전체' ? '찜한 바 ' : mapState.city + ' 찜한 바 '}${visibleBars.length}곳 · 목록`,
         `${mapState.city === '전체' ? 'Saved Bars' : tRegion(mapState.city) + ' Saved'} · ${visibleBars.length}`,
         `${mapState.city === '전체' ? '保存したバー' : tRegion(mapState.city) + 'の保存'} ${visibleBars.length}軒`
       );
@@ -315,18 +320,25 @@ function refreshMapMarkers(skipCarouselRebuild) {
   }
 
   if (!skipCarouselRebuild) {
-    renderMapCardCarousel(visibleBars.slice(0, 18));
+    renderMapCardCarousel(visibleBars.slice(0, 24));
   } else {
-    highlightActiveCarouselCard(mapState.selectedBarId);
+    syncCarouselCardStates();
   }
 }
 
-function highlightActiveCarouselCard(barId) {
+function syncCarouselCardStates() {
   const carousel = document.getElementById('mapCardCarousel');
   if (!carousel) return;
   carousel.querySelectorAll('.map-swipe-card').forEach(el => {
-    el.classList.toggle('is-active', el.dataset.mapCardId === barId);
+    const id = el.dataset.mapCardId;
+    el.classList.toggle('is-active', id === mapState.selectedBarId);
+    const likeBtn = el.querySelector('[data-map-like-id]');
+    if (likeBtn) likeBtn.classList.toggle('liked', state.likes.has(id));
   });
+}
+
+function highlightActiveCarouselCard(barId) {
+  syncCarouselCardStates();
 }
 
 function scrollCarouselToBar(barId) {
@@ -337,40 +349,54 @@ function scrollCarouselToBar(barId) {
   mapState.ignoreCarouselScroll = true;
   const left = target.offsetLeft - Math.max(0, (carousel.clientWidth - target.offsetWidth) / 2);
   carousel.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-  highlightActiveCarouselCard(barId);
+  syncCarouselCardStates();
   clearTimeout(window.__mapCarouselScrollUnlock);
   window.__mapCarouselScrollUnlock = setTimeout(() => {
     mapState.ignoreCarouselScroll = false;
-  }, 420);
+  }, 460);
 }
 
 function panMapAboveCarousel(bar) {
   if (!mapState.leafletMap || !bar) return;
   const map = mapState.leafletMap;
-  const z = Math.max(map.getZoom(), 14);
-  if (!mapState.carouselCollapsed) {
-    const pt = map.project([bar.lat, bar.lng], z);
-    // Offset map center slightly downward so the selected pin stays cleanly above the bottom card carousel
-    const offsetLl = map.unproject([pt.x, pt.y + 56], z);
-    map.flyTo(offsetLl, z, { duration: 0.48 });
+  const curZ = map.getZoom();
+  const targetZ = curZ < 12 ? 13 : curZ;
+  const pt = map.project([bar.lat, bar.lng], targetZ);
+  // Offset map center slightly downward so the selected pin stays cleanly above the bottom card carousel
+  const offsetLl = mapState.carouselCollapsed
+    ? L.latLng(bar.lat, bar.lng)
+    : map.unproject([pt.x, pt.y + 56], targetZ);
+
+  if (targetZ !== curZ) {
+    map.setView(offsetLl, targetZ, { animate: true, duration: 0.4 });
   } else {
-    map.flyTo([bar.lat, bar.lng], z, { duration: 0.48 });
+    map.panTo(offsetLl, { animate: true, duration: 0.35 });
   }
 }
 
 function renderMapCardCarousel(bars) {
   const carousel = document.getElementById('mapCardCarousel');
   if (!carousel) return;
-  mapState.carouselBars = bars || [];
+  const nextBars = bars || [];
+  const nextIds = nextBars.map(b => b.id).join(',');
+  const prevIds = (mapState.carouselBars || []).map(b => b.id).join(',');
+  if (nextIds === prevIds && mapState.carouselLang === state.lang && carousel.children.length === nextBars.length) {
+    // Same exact ordered card list — NEVER rebuild DOM or reset scroll position!
+    syncCarouselCardStates();
+    return;
+  }
 
-  if (!bars || bars.length === 0) {
+  mapState.carouselBars = nextBars;
+  mapState.carouselLang = state.lang;
+
+  if (!nextBars.length) {
     carousel.innerHTML = '';
     carousel.classList.add('empty');
     return;
   }
 
   carousel.classList.remove('empty');
-  carousel.innerHTML = bars.map(bar => {
+  carousel.innerHTML = nextBars.map(bar => {
     const isLiked = state.likes.has(bar.id);
     const isActive = mapState.selectedBarId === bar.id;
     const match = calcMatch(bar);
@@ -434,10 +460,14 @@ function renderMapCardCarousel(bars) {
   if (typeof hydrateRealBarPhotos === 'function') hydrateRealBarPhotos(carousel, false);
 
   if (mapState.selectedBarId) {
-    const idx = bars.findIndex(b => b.id === mapState.selectedBarId);
+    const idx = nextBars.findIndex(b => b.id === mapState.selectedBarId);
     if (idx > 0) {
       requestAnimationFrame(() => scrollCarouselToBar(mapState.selectedBarId));
+    } else {
+      carousel.scrollLeft = 0;
     }
+  } else {
+    carousel.scrollLeft = 0;
   }
 }
 
@@ -472,9 +502,9 @@ function openMapListSheet() {
   const cityLabel = tRegion(mapState.city);
   const title = q
     ? tl(`"${q}" 검색 결과`, `Results for "${q}"`, `「${q}」の検索結果`)
-    : (mapState.exploreAll
-      ? tl(`${cityLabel} 위스키 바`, `Whisky Bars · ${cityLabel}`, `${cityLabel}のバー`)
-      : tl(`${cityLabel} 저장한 바`, `Saved Bars · ${cityLabel}`, `${cityLabel}の保存したバー`));
+    : (mapState.savedOnly
+      ? tl(`${cityLabel} 찜한 바`, `Saved Bars · ${cityLabel}`, `${cityLabel}の保存したバー`)
+      : tl(`${cityLabel} 위스키 바`, `Whisky Bars · ${cityLabel}`, `${cityLabel}のバー`));
 
   if (!visible.length) {
     sheetBody.innerHTML = `
@@ -483,8 +513,8 @@ function openMapListSheet() {
         <span class="sheet-match">${tl('0곳', '0', '0軒')}</span>
       </div>
       <div class="sheet-desc" style="margin-top:14px;">
-        ${!mapState.exploreAll && !q
-          ? tl('아직 저장한 바가 없어요. 마음에 드는 바의 하트(♡)를 누르면 지도에 위치 핑으로 깔끔하게 표시돼요!', 'No saved bars yet. Tap the heart on any bar to pin it right onto your map.', 'まだ保存したバーがありません。お気に入りのバーにハートを付けると地図にピンで表示されます。')
+        ${mapState.savedOnly && !q
+          ? tl('아직 찜한 바가 없어요. 마음에 드는 바의 하트(♡)를 누르면 여기에 모아서 볼 수 있어요!', 'No saved bars yet. Tap the heart on any bar to pin it right onto your map.', 'まだ保存したバーがありません。お気に入りのバーにハートを付けるとここに集まります。')
           : tl('현재 조건에 맞는 바를 찾지 못했어요.', 'No bars found in this area.', '条件に合うバーが見つかりませんでした。')}
       </div>
     `;
@@ -589,11 +619,11 @@ function initLeafletEngine() {
     mapState.hasCenteredOnUser = true;
   }
 
-  // Re-deconflict marker spacing smoothly whenever zoom level changes
+  // Re-deconflict marker spacing smoothly whenever zoom level changes — NEVER rebuild/reset bottom carousel!
   map.on('zoomend', () => {
     refreshAreaLabels();
     updateZoomLabelState();
-    refreshMapMarkers();
+    refreshMapMarkers(true);
   });
   map.on('click', () => {
     if (mapState.selectedBarId) closeMapPreviewCard();
@@ -617,16 +647,55 @@ window.__speakeasyMapFocus = function () {
   if (mapState.leafletMap) {
     setTimeout(() => {
       mapState.leafletMap.invalidateSize({ animate: false });
-      refreshMapMarkers();
+      refreshMapMarkers(true);
     }, 60);
     setTimeout(() => {
       mapState.leafletMap.invalidateSize({ animate: false });
-      refreshMapMarkers();
     }, 260);
   }
   if (!state.userLocation) requestWebUserLocation(true);
   refreshMapMarkers();
 };
+
+function setMapSavedOnlyMode(enabled, silent) {
+  const next = Boolean(enabled);
+  const cityChips = document.querySelectorAll('#mapChipsScroll [data-mcity]');
+  if (next && state.likes.size === 0) {
+    mapState.savedOnly = false;
+    refreshMapMarkers();
+    if (!silent) {
+      showToast(tl('아직 찜한 바가 없어요. 마음에 드는 바의 하트(♡)를 눌러보세요!', 'No saved bars yet — tap the heart on any bar first', 'まだ保存したバーがありません。気になるバーにハートを付けてみましょう'));
+    }
+    return;
+  }
+  mapState.savedOnly = next;
+  mapState.selectedBarId = null;
+  mapState.carouselCollapsed = false;
+  if (next) {
+    mapState.query = '';
+    const mapInput = document.getElementById('mapSearchInput');
+    const mapClear = document.getElementById('mapSearchClear');
+    if (mapInput) mapInput.value = '';
+    if (mapClear) mapClear.classList.remove('visible');
+    if (mapState.city !== '전체') {
+      const hasInCity = BARS.some(b => b.city === mapState.city && state.likes.has(b.id));
+      if (!hasInCity) {
+        mapState.city = '전체';
+        cityChips.forEach(c => c.classList.toggle('active', c.dataset.mcity === '전체'));
+      }
+    }
+  }
+  refreshMapMarkers();
+  const visible = getMapVisiblePins();
+  if (next && visible.length > 0) {
+    fitBarsOnMap(visible);
+    if (!silent) {
+      showToast(tl(`찜한 바 ${visible.length}곳만 모아서 보고 있어요`, `Showing ${visible.length} saved bars only`, `保存したバー${visible.length}軒のみ表示中`));
+    }
+  } else if (!next && !silent) {
+    showToast(tl('전체 위스키 바 보기로 돌아왔어요', 'Showing all whisky bars', 'すべてのバー表示に戻しました'));
+  }
+}
 
 function initMapControls() {
   const cityChips = document.querySelectorAll('#mapChipsScroll [data-mcity]');
@@ -643,6 +712,11 @@ function initMapControls() {
       refreshMapMarkers();
     });
   });
+
+  // Dedicated "♡ 찜한 바만 보기" toggle chip (top chip bar) & right heart button
+  const toggleSavedFilter = () => setMapSavedOnlyMode(!mapState.savedOnly, false);
+  document.getElementById('mapSavedFilterChip')?.addEventListener('click', toggleSavedFilter);
+  document.getElementById('mapFocusSavedBtn')?.addEventListener('click', toggleSavedFilter);
 
   const mapInput = document.getElementById('mapSearchInput');
   const mapClear = document.getElementById('mapSearchClear');
@@ -668,38 +742,7 @@ function initMapControls() {
     });
   }
 
-  // Right floating button 1: Reset to 전국 & fit ALL Saved(찜) Bars cleanly on screen!
-  document.getElementById('mapFocusSavedBtn')?.addEventListener('click', () => {
-    mapState.exploreAll = false;
-    mapState.query = '';
-    mapState.city = '전체';
-    mapState.selectedBarId = null;
-    mapState.carouselCollapsed = false;
-    cityChips.forEach(c => c.classList.toggle('active', c.dataset.mcity === '전체'));
-    if (mapInput) mapInput.value = '';
-    if (mapClear) mapClear.classList.remove('visible');
-    const savedBars = BARS.filter(b => state.likes.has(b.id));
-    refreshMapMarkers();
-    if (!savedBars.length) {
-      showToast(tl('저장한 바가 없어 주변 추천 바를 보여드려요', 'No saved bars yet — showing nearby picks', '保存したバーがないため周辺のバーを表示しています'));
-    } else {
-      fitBarsOnMap(savedBars);
-      showToast(tl(`저장한 바 ${savedBars.length}곳을 모두 표시했어요`, `Showing all ${savedBars.length} saved bars`, `保存したバー${savedBars.length}軒を表示しました`));
-    }
-  });
-
-  // Right floating button 2: Optional toggle to explore all 69 nationwide bars
-  document.getElementById('mapExploreAllBtn')?.addEventListener('click', () => {
-    mapState.exploreAll = !mapState.exploreAll;
-    mapState.selectedBarId = null;
-    mapState.carouselCollapsed = false;
-    refreshMapMarkers();
-    showToast(mapState.exploreAll
-      ? tl(`전국 위스키 바 ${BARS.length}곳 둘러보기 켜짐`, `Exploring all ${BARS.length} whisky bars`, `全国${BARS.length}軒のバーを表示中`)
-      : tl('저장한 바 우선 표시로 돌아가요', 'Showing your saved bars first', '保存したバー優先表示に戻しました'));
-  });
-
-  // Right floating button 3: Move to My Current GPS Location
+  // Right floating button: Move to My Current GPS Location
   document.getElementById('mapResetBtn')?.addEventListener('click', () => {
     mapState.carouselCollapsed = false;
     if (state.userLocation) {
@@ -718,32 +761,54 @@ function initMapControls() {
     refreshMapMarkers(true);
   });
 
-  // Sync horizontal card swipe -> active marker + smooth map pan (Naver Map style!)
+  // Sync horizontal card swipe -> active marker + smooth map pan WITHOUT ever fighting or jumping scroll!
   const carouselEl = document.getElementById('mapCardCarousel');
   if (carouselEl) {
     let swipeTimer = null;
+    const syncCenteredCard = () => {
+      if (mapState.ignoreCarouselScroll || mapState.isUserDraggingCarousel) return;
+      const cards = Array.from(carouselEl.querySelectorAll('.map-swipe-card'));
+      if (!cards.length) return;
+      const center = carouselEl.scrollLeft + carouselEl.clientWidth / 2;
+      let best = cards[0];
+      let bestDist = Infinity;
+      cards.forEach(card => {
+        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        const d = Math.abs(cardCenter - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = card;
+        }
+      });
+      const nextId = best && best.dataset.mapCardId;
+      if (nextId && nextId !== mapState.selectedBarId) {
+        selectMapBar(nextId, true, false);
+      }
+    };
+
+    const onDragStart = () => {
+      mapState.isUserDraggingCarousel = true;
+      clearTimeout(swipeTimer);
+    };
+    const onDragEnd = () => {
+      mapState.isUserDraggingCarousel = false;
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(syncCenteredCard, 170);
+    };
+    carouselEl.addEventListener('touchstart', onDragStart, { passive: true });
+    carouselEl.addEventListener('touchend', onDragEnd, { passive: true });
+    carouselEl.addEventListener('touchcancel', onDragEnd, { passive: true });
+    carouselEl.addEventListener('pointerdown', onDragStart, { passive: true });
+    carouselEl.addEventListener('pointerup', onDragEnd, { passive: true });
+    carouselEl.addEventListener('scrollend', () => {
+      mapState.isUserDraggingCarousel = false;
+      clearTimeout(swipeTimer);
+      syncCenteredCard();
+    }, { passive: true });
     carouselEl.addEventListener('scroll', () => {
       if (mapState.ignoreCarouselScroll) return;
       clearTimeout(swipeTimer);
-      swipeTimer = setTimeout(() => {
-        const cards = Array.from(carouselEl.querySelectorAll('.map-swipe-card'));
-        if (!cards.length) return;
-        const center = carouselEl.scrollLeft + carouselEl.clientWidth / 2;
-        let best = cards[0];
-        let bestDist = Infinity;
-        cards.forEach(card => {
-          const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-          const d = Math.abs(cardCenter - center);
-          if (d < bestDist) {
-            bestDist = d;
-            best = card;
-          }
-        });
-        const nextId = best && best.dataset.mapCardId;
-        if (nextId && nextId !== mapState.selectedBarId) {
-          selectMapBar(nextId, true, false);
-        }
-      }, 110);
+      swipeTimer = setTimeout(syncCenteredCard, 180);
     }, { passive: true });
   }
 }
@@ -759,7 +824,7 @@ function renderMapView() {
   if (mapState.leafletMap) {
     setTimeout(() => {
       mapState.leafletMap.invalidateSize({ animate: false });
-      refreshMapMarkers();
+      refreshMapMarkers(true);
     }, 120);
   }
 }

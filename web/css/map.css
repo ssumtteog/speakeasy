@@ -479,6 +479,7 @@ html[data-theme="dark"] .map-round-badge {
   flex: 0 0 86%;
   max-width: 344px;
   scroll-snap-align: center;
+  scroll-snap-stop: always;
   border-radius: 20px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -488,6 +489,49 @@ html[data-theme="dark"] .map-round-badge {
   gap: 12px;
   align-items: stretch;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.map-saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-saved-chip svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.map-saved-chip.active svg {
+  fill: currentColor;
+}
+.map-saved-chip-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+}
+.map-saved-chip.active .map-saved-chip-cnt {
+  background: rgba(255, 255, 255, 0.22);
+}
+html[data-theme="dark"] .map-saved-chip-cnt {
+  background: rgba(255, 255, 255, 0.14);
+}
+html[data-theme="dark"] .map-saved-chip.active .map-saved-chip-cnt {
+  background: rgba(0, 0, 0, 0.14);
+}
+.map-round-btn.active svg path {
+  fill: currentColor;
 }
 .map-swipe-card.is-active {
   border-color: rgba(30, 58, 47, 0.42);
