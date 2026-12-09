@@ -187,6 +187,48 @@ function renderActiveFilterBar() {
   });
 }
 
+let lastMatchedSearchWhiskies = [];
+
+function openSearchWhiskiesVerticalSheet(whiskies) {
+  const list = Array.isArray(whiskies) && whiskies.length ? whiskies : lastMatchedSearchWhiskies;
+  if (!list || !list.length) return;
+
+  sheetBody.innerHTML = `
+    <div class="sheet-title-row" style="margin-bottom:6px;">
+      <div class="sheet-bar-name">${tl('위스키 전체보기', 'All Matched Whiskies', 'ウイスキー一覧')}</div>
+      <span class="sheet-match">${tl(list.length + '종', String(list.length), list.length + '種')}</span>
+    </div>
+    <div class="guide-sheet-hint">${tl('위아래로 스크롤해 원하는 위스키를 선택해 보세요.', 'Scroll vertically to browse all matched bottles.', '上下にスクロールして気になる銘柄を選べます。')}</div>
+    <div class="search-whisky-vlist">
+      ${list.map(w => `
+        <button type="button" class="search-whisky-vrow" data-vlist-whisky="${w.id}">
+          ${renderWhiskyBottleSVG(w, 'thumb-sm')}
+          <div class="search-whisky-vinfo">
+            <div class="search-whisky-vtop">
+              <span class="whisky-cat-badge">${tCat(w.category)}</span>
+              <span class="whisky-abv">${w.abv}</span>
+            </div>
+            <div class="search-whisky-vname">${state.lang === 'en' && w.en ? w.en : w.name}</div>
+            <div class="search-whisky-vsum">${w.summary}</div>
+          </div>
+          <svg class="guide-index-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      `).join('')}
+    </div>
+  `;
+
+  sheetBody.querySelectorAll('[data-vlist-whisky]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.searchQuery.trim()) saveRecentSearch(state.searchQuery.trim());
+      openWhiskySheet(btn.dataset.vlistWhisky, { fromAllSearchList: true });
+    });
+  });
+
+  sheetBody.scrollTop = 0;
+  sheetScrim.classList.add('open');
+  detailSheet.classList.add('open');
+}
+
 function renderSearchResults() {
   const viewSearch = document.getElementById('viewSearch');
   const prevScroll = viewSearch ? viewSearch.scrollTop : 0;
@@ -212,6 +254,7 @@ function renderSearchResults() {
   if (typeof updateSearchHeaderBack === 'function') updateSearchHeaderBack();
 
   if (!hasCondition) {
+    lastMatchedSearchWhiskies = [];
     whiskyBlock.innerHTML = '';
     listEl.innerHTML = '';
     renderRecentSearches();
@@ -226,17 +269,24 @@ function renderSearchResults() {
     price: state.searchPrice,
     tag: state.searchTag
   });
+  lastMatchedSearchWhiskies = matchedWhiskies;
 
   const total = matchedWhiskies.length + matchedBars.length;
   countEl.innerHTML = tl('검색 결과 <span>' + total + '건</span>', '<span>' + total + '</span> Results', '検索結果 <span>' + total + '件</span>');
 
   if (matchedWhiskies.length > 0) {
-    const shelfWhiskies = matchedWhiskies.slice(0, 16);
-    const isSingle = shelfWhiskies.length === 1;
+    const PREVIEW_LIMIT = 5;
+    const hasMore = matchedWhiskies.length > PREVIEW_LIMIT;
+    const shelfWhiskies = matchedWhiskies.slice(0, PREVIEW_LIMIT);
+    const remainingCount = matchedWhiskies.length - shelfWhiskies.length;
+    const isSingle = shelfWhiskies.length === 1 && !hasMore;
     whiskyBlock.innerHTML = `
       <div class="search-group-label">
         <span>${tl('위스키 알아보기 · ' + matchedWhiskies.length + '종', 'Explore Whisky · ' + matchedWhiskies.length, 'ウイスキー · ' + matchedWhiskies.length + '種')}</span>
-        ${matchedWhiskies.length > 1 ? '<span class="search-group-sub">' + tl('좌우로 넘기기 →', 'Swipe →', 'スワイプ →') + '</span>' : ''}
+        ${hasMore
+          ? `<button type="button" class="search-view-all-btn" id="openAllSearchWhiskiesBtn"><span>${tl('전체보기', 'View All', 'すべて見る')}</span><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>`
+          : (matchedWhiskies.length > 1 ? '<span class="search-group-sub">' + tl('좌우로 넘기기 →', 'Swipe →', 'スワイプ →') + '</span>' : '')
+        }
       </div>
       <div class="whisky-search-shelf ${isSingle ? 'single-item' : ''}">
         ${shelfWhiskies.map(w => `
@@ -260,6 +310,15 @@ function renderSearchResults() {
             </div>
           </div>
         `).join('')}
+        ${hasMore ? `
+          <button type="button" class="whisky-more-card" data-open-all-whiskies="1">
+            <span class="whisky-more-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+            <span class="whisky-more-title">${tl('전체보기', 'View All', 'すべて見る')}</span>
+            <span class="whisky-more-sub">${tl('+' + remainingCount + '종 더 보기', '+' + remainingCount + ' more', '他' + remainingCount + '種を見る')}</span>
+          </button>
+        ` : ''}
       </div>
       ${matchedBars.length > 0 ? '<div class="search-group-label"><span>' + barSectionTitle + '</span><span>' + tl(matchedBars.length + '곳', matchedBars.length + ' bars', matchedBars.length + '軒') + '</span></div>' : ''}
     `;
@@ -269,6 +328,9 @@ function renderSearchResults() {
         openWhiskySheet(el.dataset.openWhisky);
       });
     });
+    const openAll = () => openSearchWhiskiesVerticalSheet(matchedWhiskies);
+    document.getElementById('openAllSearchWhiskiesBtn')?.addEventListener('click', openAll);
+    whiskyBlock.querySelector('[data-open-all-whiskies]')?.addEventListener('click', openAll);
   } else {
     whiskyBlock.innerHTML = matchedBars.length > 0
       ? '<div class="search-group-label"><span>' + barSectionTitle + '</span><span>' + tl(matchedBars.length + '곳', matchedBars.length + ' bars', matchedBars.length + '軒') + '</span></div>'
@@ -293,15 +355,22 @@ function renderSearchResults() {
   }
 }
 
-function openWhiskySheet(id) {
+function openWhiskySheet(id, opts) {
   const w = WHISKIES.find(x => x.id === id);
   if (!w) return;
   const brandN = normText(w.brand);
   const carryingBars = BARS.filter(b => b.whiskeys.some(bw => normText(bw).includes(brandN)));
   const styleFallbackBars = carryingBars.length > 0 ? [] : BARS.filter(b => matchesWhiskyTypeBar(b, w.category)).slice(0, 4);
   const isWLiked = state.likedWhiskies.has(w.id);
+  const showBackToAll = Boolean(opts && opts.fromAllSearchList && lastMatchedSearchWhiskies.length > 0);
 
   sheetBody.innerHTML = `
+    ${showBackToAll ? `
+      <button type="button" class="guide-sheet-back" id="backToAllSearchWhiskiesBtn">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>${tl('위스키 전체 목록', 'Back to All Whiskies', 'ウイスキー一覧へ')}</span>
+      </button>
+    ` : ''}
     <div class="whisky-sheet-hero">
       ${renderWhiskyBottleSVG(w, 'thumb-lg')}
       <div class="whisky-sheet-hero-info">
@@ -342,6 +411,10 @@ function openWhiskySheet(id) {
   sheetBody.querySelectorAll('[data-jump-bar]').forEach(btn => {
     btn.addEventListener('click', () => openDetailSheet(btn.dataset.jumpBar));
   });
+  document.getElementById('backToAllSearchWhiskiesBtn')?.addEventListener('click', () => {
+    openSearchWhiskiesVerticalSheet(lastMatchedSearchWhiskies);
+  });
+  sheetBody.scrollTop = 0;
   const wLikeBtn = document.getElementById('sheetWhiskyLikeBtn');
   if (wLikeBtn) {
     wLikeBtn.addEventListener('click', () => {
@@ -904,8 +977,34 @@ searchInputEl.addEventListener('input', (e) => {
   }
 });
 
+let searchComposing = false;
+let searchPendingEnter = false;
+
+searchInputEl.addEventListener('compositionstart', () => {
+  searchComposing = true;
+});
+searchInputEl.addEventListener('compositionend', () => {
+  searchComposing = false;
+  state.searchQuery = searchInputEl.value;
+  renderSearchResults();
+  if (searchPendingEnter) {
+    searchPendingEnter = false;
+    setTimeout(() => {
+      clearTimeout(autoSaveTimer);
+      const val = searchInputEl.value.trim();
+      if (val) saveRecentSearch(val);
+      searchInputEl.blur();
+    }, 0);
+  }
+});
+
 searchInputEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    if (e.isComposing || searchComposing || e.keyCode === 229) {
+      searchPendingEnter = true;
+      return;
+    }
+    e.preventDefault();
     clearTimeout(autoSaveTimer);
     const val = state.searchQuery.trim();
     if (val) saveRecentSearch(val);

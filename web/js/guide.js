@@ -724,18 +724,47 @@ function renderGuideView(opts) {
 
     const gInput = document.getElementById('guideSearchInput');
     const gClear = document.getElementById('guideSearchClearBtn');
+    let guideComposing = false;
+    let guidePendingEnter = false;
+    let lastGuideSubmitAt = 0;
 
+    const submitGuideInput = () => {
+      if (!gInput) return;
+      const now = Date.now();
+      if (now - lastGuideSubmitAt < 300) return;
+      lastGuideSubmitAt = now;
+      const val = (gInput.value || '').trim();
+      guideState.searchQuery = gInput.value;
+      if (val.length >= 2) {
+        triggerGuideAiAsk(val);
+        gInput.blur();
+      }
+    };
+
+    gInput?.addEventListener('compositionstart', () => {
+      guideComposing = true;
+    });
+    gInput?.addEventListener('compositionend', () => {
+      guideComposing = false;
+      guideState.searchQuery = gInput.value;
+      renderGuideSearchPanel(guideState.searchQuery);
+      if (guidePendingEnter) {
+        guidePendingEnter = false;
+        setTimeout(submitGuideInput, 0);
+      }
+    });
     gInput?.addEventListener('input', (e) => {
       guideState.searchQuery = e.target.value;
       renderGuideSearchPanel(guideState.searchQuery);
     });
     gInput?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const val = (gInput.value || '').trim();
-        if (val.length >= 2) {
-          triggerGuideAiAsk(val);
-          gInput.blur();
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        if (e.isComposing || guideComposing || e.keyCode === 229) {
+          guidePendingEnter = true;
+          return;
         }
+        e.preventDefault();
+        submitGuideInput();
       }
     });
     gClear?.addEventListener('click', () => {

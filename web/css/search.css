@@ -243,6 +243,138 @@ html[data-theme="dark"] .search-bar-box:focus-within {
 .search-group-sub {
   font-size: 12px; font-weight: 500; color: var(--muted);
 }
+.search-view-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.14s ease;
+}
+.search-view-all-btn:active {
+  opacity: 0.6;
+}
+.search-view-all-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.whisky-more-card {
+  flex: 0 0 118px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px dashed var(--chip-border);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.whisky-more-card:active {
+  transform: scale(0.97);
+  border-color: var(--text);
+}
+.whisky-more-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.whisky-more-circle svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.whisky-more-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.whisky-more-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-light);
+}
+
+/* Vertical scrollable whisky list inside View All sheet */
+.search-whisky-vlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.search-whisky-vrow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, border-color 0.18s ease;
+}
+.search-whisky-vrow:active {
+  transform: scale(0.985);
+  border-color: var(--text);
+}
+.search-whisky-vinfo {
+  flex: 1;
+  min-width: 0;
+}
+.search-whisky-vtop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.search-whisky-vname {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.search-whisky-vsum {
+  font-size: 12.5px;
+  color: var(--text-light);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .whisky-search-shelf {
   display: flex; gap: 10px;
   overflow-x: auto; overflow-y: hidden;
